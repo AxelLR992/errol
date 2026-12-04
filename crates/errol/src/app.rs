@@ -142,7 +142,12 @@ impl ErrolApp {
     // Documents
     // ------------------------------------------------------------------
 
-    fn load_diagram(&mut self, d: Diagram, path: Option<PathBuf>) {
+    fn load_diagram(&mut self, mut d: Diagram, path: Option<PathBuf>) {
+        // Older files may hold parameters their type does not take (`text(255)`).
+        let dialect = errol_core::dialect::get(&d.dbms);
+        for c in d.tables.iter_mut().flat_map(|t| t.columns.iter_mut()) {
+            errol_core::dialect::fit_type_params(&mut c.data_type, dialect);
+        }
         self.saved = d.clone();
         self.history = History::new(&d);
         self.diagram = d;

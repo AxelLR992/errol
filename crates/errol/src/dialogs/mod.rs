@@ -147,9 +147,10 @@ pub fn type_picker(ui: &mut Ui, dt: &mut DataType, dialect: &dyn Dialect, width:
     let mut changed = false;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
-        changed |= ui
-            .add(egui::TextEdit::singleline(&mut dt.name).desired_width(width).hint_text("type"))
-            .changed();
+        if ui.add(egui::TextEdit::singleline(&mut dt.name).desired_width(width).hint_text("type")).changed() {
+            errol_core::dialect::fit_type_params(dt, dialect);
+            changed = true;
+        }
         ui.menu_button("▾", |ui| {
             let mut categories: Vec<TypeCategory> = Vec::new();
             for t in dialect.data_types() {
@@ -162,14 +163,7 @@ pub fn type_picker(ui: &mut Ui, dt: &mut DataType, dialect: &dyn Dialect, width:
                     for t in dialect.data_types().iter().filter(|t| t.category == cat) {
                         if ui.button(t.name).clicked() {
                             dt.name = t.name.to_string();
-                            match t.params {
-                                TypeParams::None => {
-                                    dt.length = None;
-                                    dt.scale = None;
-                                }
-                                TypeParams::Length | TypeParams::Precision => dt.scale = None,
-                                TypeParams::PrecisionScale => {}
-                            }
+                            errol_core::dialect::fit_type_params(dt, dialect);
                             changed = true;
                             ui.close();
                         }

@@ -168,3 +168,36 @@ pub trait Dialect: Send + Sync {
         Vec::new()
     }
 }
+
+/// Drops the parameters the type does not accept: `text` keeps no length,
+/// `varchar` keeps no scale. Unknown (user-defined) types keep everything.
+pub fn fit_type_params(dt: &mut crate::model::DataType, dialect: &dyn Dialect) {
+    match dialect.type_info(&dt.name).map(|t| t.params) {
+        Some(TypeParams::None) => {
+            dt.length = None;
+            dt.scale = None;
+        }
+        Some(TypeParams::Length) | Some(TypeParams::Precision) => dt.scale = None,
+        Some(TypeParams::PrecisionScale) | None => {}
+    }
+}
+
+#[cfg(test)]
+mod fit_tests {
+    use super::*;
+    use crate::model::DataType;
+
+    #[test]
+    fn fit_params() {
+        let pg = get("postgresql");
+        let mut dt = DataType::with_length("text", 255);
+        fit_type_params(&mut dt, pg);
+        assert_eq!(dt.length, None);
+        let mut dt = DataType::with_precision("varchar", 20, 2);
+        fit_type_params(&mut dt, pg);
+        assert_eq!((dt.length, dt.scale), (Some(20), None));
+        let mut dt = DataType::with_precision("my_domain", 5, 1);
+        fit_type_params(&mut dt, pg);
+        assert_eq!((dt.length, dt.scale), (Some(5), Some(1)));
+    }
+}
