@@ -40,8 +40,9 @@ cargo test --workspace
   columns, Postgres identifier length, reserved words, identity/precision rules and more.
   Click a result to jump to the object.
 * Property sheets that edit live, with OK and Cancel (Cancel reverts only what that sheet
-  changed) and a SQL **Preview** tab, undo/redo, copy/paste (also between windows), duplicate, align, z-order, browser panel, grid with snapping,
-  zoom/pan, and orthogonal or straight reference lines.
+  changed) and a SQL **Preview** tab, undo/redo, copy/paste (also between windows),
+  duplicate, align, z-order, browser panel, grid with snapping, zoom/pan, and orthogonal or
+  straight reference lines.
 
 The welcome screen, shown at startup and after *File ▸ Close* (`Ctrl+W`), creates a new
 diagram, reopens a recent one or opens a file. Diagram files can also be dropped onto the
@@ -93,3 +94,9 @@ exports match the screen.
 The DBMS is selected per diagram (Diagram properties). The UI takes data types, index
 methods and SQL from the selected dialect. Engine-specific options can go in the
 `extra` maps on tables and columns.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md): the project uses GitFlow (pull requests go from
+`develop` to `develop`), gitmoji commit messages, Semantic Versioning and
+[Keep a Changelog](CHANGELOG.md). Coding agents: see [AGENTS.md](AGENTS.md).
