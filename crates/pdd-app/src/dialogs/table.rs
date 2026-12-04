@@ -12,6 +12,8 @@ enum ColAction {
     Down(usize),
     Delete(Id),
     Insert(usize),
+    /// Drag and drop: move the column at `from` so that it ends up at index `to`.
+    Move { from: usize, to: usize },
 }
 
 pub fn show(ui: &mut Ui, d: &mut Diagram, id: Id, tab: &mut TableTab, dialect: &'static dyn Dialect) {
@@ -90,13 +92,20 @@ fn columns(ui: &mut Ui, d: &mut Diagram, id: Id, dialect: &dyn Dialect) {
         if ui.button("➕ Add column").clicked() {
             actions.push(ColAction::Insert(t.columns.len()));
         }
-        ui.label(egui::RichText::new("P = primary key, M = mandatory (NOT NULL), [] = array, FK columns are marked with ⇢").weak());
+        ui.label(
+            egui::RichText::new("Drag ☰ to reorder · P = primary key, M = mandatory (NOT NULL), [] = array, ⇢ = foreign key column")
+                .weak(),
+        );
     });
     ui.add_space(4.0);
 
     ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        Grid::new("columns_grid").striped(true).num_columns(11).spacing([6.0, 4.0]).show(ui, |ui| {
-            for h in ["", "Name", "Data type", "Length", "Scale", "[]", "P", "M", "Identity", "Default", "Comment"] {
+        // Drag and drop state: vertical center of each row, row being dragged.
+        let mut row_mid: Vec<f32> = Vec::new();
+        let mut dragging: Option<usize> = None;
+        let mut dropped: Option<usize> = None;
+        let grid = Grid::new("columns_grid").striped(true).num_columns(12).spacing([6.0, 4.0]).show(ui, |ui| {
+            for h in ["", "", "Name", "Data type", "Length", "Scale", "[]", "P", "M", "Identity", "Default", "Comment"] {
                 ui.strong(h);
             }
             ui.strong("");
@@ -104,6 +113,18 @@ fn columns(ui: &mut Ui, d: &mut Diagram, id: Id, dialect: &dyn Dialect) {
             let n = t.columns.len();
             let pk: Vec<Id> = t.pk_columns();
             for (i, c) in t.columns.iter_mut().enumerate() {
+                let handle = ui
+                    .add(egui::Label::new("☰").sense(egui::Sense::drag()).selectable(false))
+                    .on_hover_cursor(egui::CursorIcon::Grab)
+                    .on_hover_text("Drag to reorder");
+                row_mid.push(handle.rect.center().y);
+                if handle.dragged() {
+                    dragging = Some(i);
+                    ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+                }
+                if handle.drag_stopped() {
+                    dropped = Some(i);
+                }
                 ui.label(if fk_cols.contains(&c.id) { "⇢" } else { "" }).on_hover_text("Foreign key column");
                 sized_text(ui, &mut c.name, 140.0, "name");
                 type_picker(ui, &mut c.data_type, dialect, 110.0);
@@ -153,6 +174,34 @@ fn columns(ui: &mut Ui, d: &mut Diagram, id: Id, dialect: &dyn Dialect) {
                 ui.end_row();
             }
         });
+        // Where the dragged row would land: index in the list without it.
+        let pointer_y = ui.ctx().pointer_interact_pos().map(|p| p.y);
+        let target = |from: usize, y: f32| row_mid.iter().enumerate().filter(|(j, m)| *j != from && **m < y).count();
+        if let (Some(from), Some(y)) = (dragging, pointer_y) {
+            let rest: Vec<f32> = row_mid.iter().enumerate().filter(|(j, _)| *j != from).map(|(_, m)| *m).collect();
+            if !rest.is_empty() {
+                let to = target(from, y);
+                let half = 12.0;
+                let line_y = if to == 0 {
+                    rest[0] - half
+                } else if to == rest.len() {
+                    rest[rest.len() - 1] + half
+                } else {
+                    (rest[to - 1] + rest[to]) / 2.0
+                };
+                let r = grid.response.rect;
+                ui.painter().line_segment(
+                    [egui::pos2(r.left(), line_y), egui::pos2(r.right(), line_y)],
+                    egui::Stroke::new(2.0, ui.visuals().selection.stroke.color),
+                );
+            }
+        }
+        if let (Some(from), Some(y)) = (dropped, pointer_y) {
+            let to = target(from, y);
+            if to != from {
+                actions.push(ColAction::Move { from, to });
+            }
+        }
         if t.columns.is_empty() {
             ui.add_space(8.0);
             ui.label("This table has no columns yet. Click “Add column”.");
@@ -166,6 +215,11 @@ fn columns(ui: &mut Ui, d: &mut Diagram, id: Id, dialect: &dyn Dialect) {
         match a {
             ColAction::Up(i) => d.table_mut(id).unwrap().columns.swap(i, i - 1),
             ColAction::Down(i) => d.table_mut(id).unwrap().columns.swap(i, i + 1),
+            ColAction::Move { from, to } => {
+                let cols = &mut d.table_mut(id).unwrap().columns;
+                let c = cols.remove(from);
+                cols.insert(to.min(cols.len()), c);
+            }
             ColAction::Delete(c) => {
                 ops::remove_column(d, id, c);
             }

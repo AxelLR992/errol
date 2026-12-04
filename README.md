@@ -50,6 +50,7 @@ cargo test --workspace
 | Select | Click, Shift/Ctrl+click, or rubber band on empty space |
 | Pan / zoom | Wheel, middle-drag or Space+drag / Ctrl+wheel, `Ctrl+0` fit, `Ctrl+1` 100 % |
 | Edit | `Ctrl+Z`/`Ctrl+Y`, `Ctrl+C`/`X`/`V`, `Ctrl+D`, `Del`, arrows to nudge |
+| Reorder columns | Alt+drag a column inside a table, or drag ☰ in the Columns tab |
 
 ## File format
 

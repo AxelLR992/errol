@@ -43,6 +43,8 @@ enum Interaction {
     Resize { id: Id, handle: usize, orig: DRect },
     NewReference { child: Id },
     NewShape { kind: ShapeKind, start: Point },
+    /// Alt+dragging a column row inside a table (reorders columns).
+    DragColumn { table: Id, column: Id },
     /// Dragging a segment of a reference line (re-routes it by hand).
     DragSegment { id: Id, seg: usize, press: Point, route: Vec<Point>, orthogonal: bool, started: bool },
 }
@@ -355,6 +357,20 @@ pub fn show(ui: &mut Ui, state: &mut CanvasState, mut cx: CanvasCtx<'_>) -> Vec<
                     }
                 }
             }
+            Interaction::DragColumn { table, column } => {
+                // Live reorder: the column goes after every other row above the pointer.
+                if let Some(tl) = cx.layout.tables.get(table) {
+                    let to = tl.rows.iter().filter(|r| r.column != *column && r.y < p.y).count();
+                    if let Some(t) = cx.diagram.table_mut(*table) {
+                        if let Some(from) = t.columns.iter().position(|c| c.id == *column) {
+                            if from != to {
+                                let c = t.columns.remove(from);
+                                t.columns.insert(to.min(t.columns.len()), c);
+                            }
+                        }
+                    }
+                }
+            }
             Interaction::Resize { id, handle, orig } => {
                 let r = resize_rect(*orig, *handle, snap(p, cx.diagram));
                 if let Some(s) = cx.diagram.shape_mut(*id) {
@@ -541,6 +557,13 @@ pub fn show(ui: &mut Ui, state: &mut CanvasState, mut cx: CanvasCtx<'_>) -> Vec<
             (Interaction::Pan, _) => CursorIcon::Grabbing,
             (Interaction::Move { .. }, _) => CursorIcon::Move,
             (Interaction::Resize { handle, .. }, _) => handle_cursor(*handle),
+            (Interaction::DragColumn { .. }, _) => CursorIcon::Grabbing,
+            (Interaction::None, Tool::Pointer)
+                if modifiers.alt
+                    && pointer_d.is_some_and(|p| cx.layout.tables.values().any(|t| t.row_at(p).is_some())) =>
+            {
+                CursorIcon::Grab
+            }
             (Interaction::DragSegment { route, seg, orthogonal, .. }, _) => segment_cursor(route, *seg, *orthogonal),
             (_, Tool::Table) | (_, Tool::Shape(_)) => CursorIcon::Crosshair,
             (_, Tool::Reference) => CursorIcon::Alias,
@@ -577,6 +600,16 @@ fn segment_cursor(route: &[Point], seg: usize, orthogonal: bool) -> CursorIcon {
 
 fn pointer_press(state: &mut CanvasState, cx: &mut CanvasCtx<'_>, hit: Option<Hit>, p: Point, m: egui::Modifiers) {
     let toggle = m.shift || m.command;
+    if m.alt {
+        if let Some(Hit::Table(table)) = hit {
+            if let Some(column) = cx.layout.tables.get(&table).and_then(|l| l.row_at(p)) {
+                cx.selection.clear();
+                cx.selection.insert(table);
+                state.interaction = Interaction::DragColumn { table, column };
+                return;
+            }
+        }
+    }
     match hit {
         Some(Hit::Handle(id, handle)) => {
             if let Some(s) = cx.diagram.shape(id) {
@@ -690,6 +723,20 @@ fn paint(
     }
 
     // Gesture previews.
+    if let Interaction::DragColumn { table, column } = &state.interaction {
+        if let Some(tl) = layout.tables.get(table) {
+            if let Some(row) = tl.rows.iter().find(|r| r.column == *column) {
+                let r = DRect::new(tl.rect.x, row.y - scene::ROW_H / 2.0, tl.rect.w, scene::ROW_H);
+                painter.rect(
+                    state.rect_to_screen(&r),
+                    0.0,
+                    SELECT_COLOR.gamma_multiply(0.15),
+                    Stroke::new(1.0, SELECT_COLOR),
+                    StrokeKind::Inside,
+                );
+            }
+        }
+    }
     match (&state.interaction, pointer) {
         (Interaction::RubberBand { start, .. }, Some(p)) => {
             let r = Rect::from_two_pos(state.to_screen(*start), state.to_screen(p));

@@ -883,6 +883,7 @@ impl PddApp {
                             ("Middle drag / Space+drag", "Pan"),
                             ("Shift/Ctrl+click", "Add to / remove from the selection"),
                             ("Arrows", "Nudge the selection"),
+                            ("Alt+drag a column", "Reorder the columns of a table"),
                             ("Ctrl+C / X / V / D", "Copy / cut / paste / duplicate"),
                             ("Ctrl+Z / Ctrl+Y", "Undo / redo"),
                             ("Ctrl+G", "Generate database (SQL)"),
