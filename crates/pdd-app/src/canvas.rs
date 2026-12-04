@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use egui::{pos2, vec2, Align2, Color32, CursorIcon, FontId, PointerButton, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Ui, Vec2};
 use pdd_core::geom::{self, Point, Rect as DRect};
 use pdd_core::scene::{self, Align, Layout, Prim};
-use pdd_core::{ops, Diagram, Id, Shape as DShape, ShapeKind};
+use pdd_core::{ops, route, Diagram, Id, Shape as DShape, ShapeKind};
 
 use crate::icons::Tool;
 use crate::util::c32;
@@ -29,6 +29,8 @@ pub enum CanvasAction {
     BringToFront,
     SendToBack,
     SetTableColor(pdd_core::Color),
+    /// Return the selected references to automatic routing.
+    ResetRoutes,
     Status(String),
 }
 
@@ -41,6 +43,8 @@ enum Interaction {
     Resize { id: Id, handle: usize, orig: DRect },
     NewReference { child: Id },
     NewShape { kind: ShapeKind, start: Point },
+    /// Dragging a segment of a reference line (re-routes it by hand).
+    DragSegment { id: Id, seg: usize, press: Point, route: Vec<Point>, orthogonal: bool, started: bool },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -192,7 +196,7 @@ fn handle_cursor(handle: usize) -> CursorIcon {
 
 /// Topmost object under `p` (diagram coordinates).
 pub fn hit_test(state: &CanvasState, d: &Diagram, layout: &Layout, selection: &HashSet<Id>, p: Point) -> Option<Hit> {
-    let tol = 5.0 / state.zoom;
+    let tol = 6.0 / state.zoom;
     // Resize handles of selected shapes.
     if selection.len() == 1 {
         for s in d.shapes.iter().filter(|s| selection.contains(&s.id)) {
@@ -334,6 +338,23 @@ pub fn show(ui: &mut Ui, state: &mut CanvasState, mut cx: CanvasCtx<'_>) -> Vec<
                     }
                 }
             }
+            Interaction::DragSegment { id, seg, press, route, orthogonal, started } => {
+                let delta = p.sub(*press);
+                if *started || delta.len() * state.zoom > 3.0 {
+                    *started = true;
+                    let grid = cx.diagram.display.grid_size;
+                    let snapping = cx.diagram.display.snap_to_grid;
+                    let snap1 = |v: f32| if snapping && grid > 0.0 { (v / grid).round() * grid } else { v };
+                    let waypoints = if *orthogonal {
+                        route::drag_segment(route, *seg, delta, snap1)
+                    } else {
+                        route::drag_free(route, *seg, *press, snap(p, cx.diagram), 8.0 / state.zoom)
+                    };
+                    if let Some(r) = cx.diagram.reference_mut(*id) {
+                        r.waypoints = waypoints;
+                    }
+                }
+            }
             Interaction::Resize { id, handle, orig } => {
                 let r = resize_rect(*orig, *handle, snap(p, cx.diagram));
                 if let Some(s) = cx.diagram.shape_mut(*id) {
@@ -442,6 +463,7 @@ pub fn show(ui: &mut Ui, state: &mut CanvasState, mut cx: CanvasCtx<'_>) -> Vec<
         let sel_len = cx.selection.len();
         let any_table = cx.selection.iter().any(|id| cx.diagram.table(*id).is_some());
         let any_shape = cx.selection.iter().any(|id| cx.diagram.shape(*id).is_some());
+        let any_reference = cx.selection.iter().any(|id| cx.diagram.reference(*id).is_some());
         let single = (sel_len == 1).then(|| *cx.selection.iter().next().unwrap());
         resp.context_menu(|ui| {
             if let Some(id) = single {
@@ -472,6 +494,13 @@ pub fn show(ui: &mut Ui, state: &mut CanvasState, mut cx: CanvasCtx<'_>) -> Vec<
                 }
                 if ui.button("Delete").clicked() {
                     actions.push(CanvasAction::Delete);
+                    ui.close();
+                }
+            }
+            if any_reference {
+                ui.separator();
+                if ui.button("Reset route (automatic)").on_hover_text("Forget the manual route and let the line avoid tables automatically").clicked() {
+                    actions.push(CanvasAction::ResetRoutes);
                     ui.close();
                 }
             }
@@ -512,13 +541,19 @@ pub fn show(ui: &mut Ui, state: &mut CanvasState, mut cx: CanvasCtx<'_>) -> Vec<
             (Interaction::Pan, _) => CursorIcon::Grabbing,
             (Interaction::Move { .. }, _) => CursorIcon::Move,
             (Interaction::Resize { handle, .. }, _) => handle_cursor(*handle),
+            (Interaction::DragSegment { route, seg, orthogonal, .. }, _) => segment_cursor(route, *seg, *orthogonal),
             (_, Tool::Table) | (_, Tool::Shape(_)) => CursorIcon::Crosshair,
             (_, Tool::Reference) => CursorIcon::Alias,
             _ if space => CursorIcon::Grab,
             _ => match pointer_d.and_then(|p| hit_test(state, cx.diagram, cx.layout, cx.selection, p)) {
                 Some(Hit::Handle(_, h)) => handle_cursor(h),
                 Some(Hit::Table(_)) | Some(Hit::Shape(_)) => CursorIcon::Move,
-                Some(Hit::Reference(_)) => CursorIcon::PointingHand,
+                Some(Hit::Reference(id)) => match (cx.layout.references.get(&id), pointer_d) {
+                    (Some(rl), Some(p)) => {
+                        segment_cursor(&rl.points, route::nearest_segment(&rl.points, p), cx.diagram.display.orthogonal_references)
+                    }
+                    _ => CursorIcon::PointingHand,
+                },
                 None => CursorIcon::Default,
             },
         };
@@ -530,12 +565,36 @@ pub fn show(ui: &mut Ui, state: &mut CanvasState, mut cx: CanvasCtx<'_>) -> Vec<
     actions
 }
 
+fn segment_cursor(route: &[Point], seg: usize, orthogonal: bool) -> CursorIcon {
+    if !orthogonal || route.len() < 2 {
+        CursorIcon::Move
+    } else if route::segment_is_horizontal(route, seg) {
+        CursorIcon::ResizeVertical
+    } else {
+        CursorIcon::ResizeHorizontal
+    }
+}
+
 fn pointer_press(state: &mut CanvasState, cx: &mut CanvasCtx<'_>, hit: Option<Hit>, p: Point, m: egui::Modifiers) {
     let toggle = m.shift || m.command;
     match hit {
         Some(Hit::Handle(id, handle)) => {
             if let Some(s) = cx.diagram.shape(id) {
                 state.interaction = Interaction::Resize { id, handle, orig: s.rect };
+            }
+        }
+        Some(Hit::Reference(id)) if !toggle => {
+            cx.selection.clear();
+            cx.selection.insert(id);
+            if let Some(rl) = cx.layout.references.get(&id) {
+                state.interaction = Interaction::DragSegment {
+                    id,
+                    seg: route::nearest_segment(&rl.points, p),
+                    press: p,
+                    route: rl.points.clone(),
+                    orthogonal: cx.diagram.display.orthogonal_references,
+                    started: false,
+                };
             }
         }
         Some(h) => {
@@ -609,6 +668,13 @@ fn paint(
             painter.add(Shape::line(pts.clone(), Stroke::new(3.0, SELECT_COLOR.gamma_multiply(0.6))));
             for p in [pts[0], *pts.last().unwrap()] {
                 painter.circle_filled(p, 3.5, SELECT_COLOR);
+            }
+            // Drag handles at the middle of each segment.
+            for w in pts.windows(2) {
+                if w[0].distance(w[1]) > 2.0 * HANDLE {
+                    let hr = Rect::from_center_size(w[0].lerp(w[1], 0.5), vec2(HANDLE, HANDLE));
+                    painter.rect(hr, 1.0, Color32::WHITE, Stroke::new(1.0, SELECT_COLOR), StrokeKind::Middle);
+                }
             }
         } else if let Some(s) = d.shape(*id) {
             let r = state.rect_to_screen(&s.rect);

@@ -8,6 +8,7 @@ pub mod geom;
 pub mod io;
 pub mod model;
 pub mod ops;
+pub mod route;
 pub mod scene;
 
 pub use dialect::Dialect;

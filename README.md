@@ -22,6 +22,10 @@ cargo test --workspace
   into the child (an existing column is reused when it matches). Joins, ON DELETE/UPDATE
   and DEFERRABLE are editable. Cardinality is derived from the physical model: nullable FK
   columns draw a dashed line, and unique FK columns make the reference one-to-one.
+* **Reference lines** are routed orthogonally around tables automatically. Drag any segment
+  to route a line by hand. The segment moves perpendicular to itself and the ends stay
+  attached when tables move. Use *Reset route* (context menu or Format menu) to go back to
+  automatic routing.
 * **Indexes**: unique, access method (btree, hash, gin, gist, spgist, brin), DESC elements,
   expression elements, `INCLUDE` columns and partial-index `WHERE`.
 * **Shapes**: rectangle, rounded rectangle, ellipse, note and text, with colors. Shapes are
@@ -58,7 +62,8 @@ crates/pdd-core   no GUI dependency; fully unit tested
   model.rs        diagram model (serde)
   ops.rs          editing operations (FK column migration, delete cascade, paste…)
   dialect/        Dialect trait + registry; postgres.rs (PostgreSQL 18+)
-  scene.rs        table layout, reference routing, GUI-independent display list
+  route.rs        orthogonal router (avoids tables) and manual-route dragging
+  scene.rs        table layout, GUI-independent display list, route cache
   export/         svg.rs (from the display list), png.rs (resvg)
   check.rs        Check Model
   io.rs           JSON load/save + format migration

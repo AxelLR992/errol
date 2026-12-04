@@ -221,7 +221,29 @@ fn lerp(a: Point, b: Point, t: f32) -> Point {
 
 /// Route of a reference line from the child table to the parent table.
 /// `slot` spreads parallel references between the same pair of tables.
-pub fn route_reference(r: &Reference, child: &Rect, parent: &Rect, slot: f32, orthogonal: bool) -> Vec<Point> {
+/// Route of a reference line from the child table to the parent table.
+/// `slot` spreads parallel references between the same pair of tables, and
+/// `obstacles` are the other tables, which orthogonal routes avoid.
+pub fn route_reference(
+    r: &Reference,
+    child: &Rect,
+    parent: &Rect,
+    slot: f32,
+    orthogonal: bool,
+    obstacles: &[Rect],
+) -> Vec<Point> {
+    if !r.waypoints.is_empty() {
+        // User-routed line.
+        if orthogonal {
+            return crate::route::route_manual(child, parent, &r.waypoints);
+        }
+        let first = r.waypoints[0];
+        let last = *r.waypoints.last().unwrap();
+        let mut pts = vec![child.boundary_towards(first)];
+        pts.extend(r.waypoints.iter().copied());
+        pts.push(parent.boundary_towards(last));
+        return pts;
+    }
     if r.parent == r.child {
         // Self reference: a loop over the top-right corner.
         let o = slot * 12.0;
@@ -237,16 +259,9 @@ pub fn route_reference(r: &Reference, child: &Rect, parent: &Rect, slot: f32, or
             Point::new(x_end, child.y),
         ];
     }
-    if !r.waypoints.is_empty() {
-        let first = r.waypoints[0];
-        let last = *r.waypoints.last().unwrap();
-        let mut pts = vec![child.boundary_towards(first)];
-        pts.extend(r.waypoints.iter().copied());
-        pts.push(parent.boundary_towards(last));
-        return pts;
-    }
     if orthogonal {
-        return route_orthogonal(child, parent, slot * 12.0);
+        return crate::route::route_around(child, parent, obstacles, slot)
+            .unwrap_or_else(|| route_orthogonal(child, parent, slot * 12.0));
     }
     let c0 = child.center();
     let c1 = parent.center();
@@ -308,8 +323,30 @@ fn route_orthogonal(a: &Rect, b: &Rect, off: f32) -> Vec<Point> {
     }
 }
 
+/// Remembers computed routes so that only references whose inputs changed
+/// (e.g. near a table being dragged) are routed again.
+#[derive(Debug, Default)]
+pub struct RouteCache {
+    entries: HashMap<Id, (RouteKey, Vec<Point>)>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct RouteKey {
+    child: Rect,
+    parent: Rect,
+    slot: f32,
+    orthogonal: bool,
+    waypoints: Vec<Point>,
+    obstacles: Vec<Rect>,
+}
+
 /// Computes the layout of all tables and references.
 pub fn layout(d: &Diagram) -> Layout {
+    layout_cached(d, &mut RouteCache::default())
+}
+
+/// [`layout`], reusing unchanged routes from `cache`.
+pub fn layout_cached(d: &Diagram, cache: &mut RouteCache) -> Layout {
     let fks = crate::ops::fk_columns(d);
     let tables: HashMap<Id, TableLayout> =
         d.tables.iter().map(|t| (t.id, layout_table(d, t, fks.get(&t.id)))).collect();
@@ -321,6 +358,7 @@ pub fn layout(d: &Diagram) -> Layout {
         groups.entry(key).or_default().push(r.id);
     }
     let mut references = HashMap::new();
+    let mut new_cache = HashMap::new();
     for r in &d.references {
         let (Some(c), Some(p)) = (tables.get(&r.child), tables.get(&r.parent)) else { continue };
         let key = if r.parent <= r.child { (r.parent, r.child) } else { (r.child, r.parent) };
@@ -333,8 +371,28 @@ pub fn layout(d: &Diagram) -> Layout {
             let s = idx - (group.len() as f32 - 1.0) / 2.0;
             if r.parent <= r.child { s } else { -s }
         };
-        references.insert(r.id, ReferenceLayout { id: r.id, points: route_reference(r, &c.rect, &p.rect, slot, d.display.orthogonal_references) });
+        let orthogonal = d.display.orthogonal_references;
+        let all: Vec<Rect> = if orthogonal && r.waypoints.is_empty() && r.parent != r.child {
+            tables.values().filter(|t| t.id != r.child && t.id != r.parent).map(|t| t.rect).collect()
+        } else {
+            Vec::new()
+        };
+        let key = RouteKey {
+            child: c.rect,
+            parent: p.rect,
+            slot,
+            orthogonal,
+            waypoints: r.waypoints.clone(),
+            obstacles: crate::route::nearby_obstacles(&c.rect, &p.rect, &all),
+        };
+        let points = match cache.entries.get(&r.id) {
+            Some((k, pts)) if *k == key => pts.clone(),
+            _ => route_reference(r, &c.rect, &p.rect, slot, orthogonal, &all),
+        };
+        new_cache.insert(r.id, (key, points.clone()));
+        references.insert(r.id, ReferenceLayout { id: r.id, points });
     }
+    cache.entries = new_cache;
     Layout { tables, references }
 }
 

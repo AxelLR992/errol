@@ -2,6 +2,7 @@
 
 use std::collections::HashSet;
 use std::path::PathBuf;
+use std::rc::Rc;
 
 use egui::{Key, KeyboardShortcut, Modifiers, RichText, Ui};
 use pdd_core::check::{check_model, Issue, Severity};
@@ -58,6 +59,9 @@ pub struct PddApp {
     status: String,
     title: String,
     allow_close: bool,
+    /// Layout of the diagram it was computed for (recomputed on change only).
+    layout_cache: Option<(Diagram, Rc<Layout>)>,
+    route_cache: scene::RouteCache,
 }
 
 impl PddApp {
@@ -85,11 +89,24 @@ impl PddApp {
             status: "Ready. Pick a tool in the toolbox, or double-click an object to edit it.".into(),
             title: String::new(),
             allow_close: false,
+            layout_cache: None,
+            route_cache: scene::RouteCache::default(),
         };
         if let Some(p) = path {
             app.open_path(p);
         }
         app
+    }
+
+    fn layout(&mut self) -> Rc<Layout> {
+        match &self.layout_cache {
+            Some((d, l)) if *d == self.diagram => l.clone(),
+            _ => {
+                let l = Rc::new(scene::layout_cached(&self.diagram, &mut self.route_cache));
+                self.layout_cache = Some((self.diagram.clone(), l.clone()));
+                l
+            }
+        }
     }
 
     fn dirty(&self) -> bool {
@@ -304,6 +321,18 @@ impl PddApp {
         let sel = &self.selection;
         reorder(&mut self.diagram.shapes, front, |s| sel.contains(&s.id));
         reorder(&mut self.diagram.tables, front, |t| sel.contains(&t.id));
+    }
+
+    /// Returns references to automatic routing: the selected ones, or all.
+    fn reset_routes(&mut self, all: bool) {
+        let mut n = 0;
+        for r in self.diagram.references.iter_mut().filter(|r| all || self.selection.contains(&r.id)) {
+            if !r.waypoints.is_empty() {
+                r.waypoints.clear();
+                n += 1;
+            }
+        }
+        self.status = format!("{n} reference route(s) reset to automatic.");
     }
 
     fn set_table_color(&mut self, c: pdd_core::Color) {
@@ -590,6 +619,13 @@ impl PddApp {
                     if ui.button(label).clicked() {
                         self.align(layout, how);
                     }
+                }
+                ui.separator();
+                if ui.button("Reset route of selected references").clicked() {
+                    self.reset_routes(false);
+                }
+                if ui.button("Reset all reference routes").clicked() {
+                    self.reset_routes(true);
                 }
                 ui.separator();
                 if ui.button("Bring to front").clicked() {
@@ -893,9 +929,9 @@ impl eframe::App for PddApp {
         let d = &self.diagram;
         self.selection.retain(|id| d.kind_of(*id).is_some());
 
-        let layout = scene::layout(&self.diagram);
+        let layout = self.layout();
         self.shortcuts(&ctx, &layout);
-        let layout = scene::layout(&self.diagram);
+        let layout = self.layout();
 
         egui::Panel::top("menu").show(ui, |ui| self.menu_bar(ui, &layout));
         egui::Panel::top("toolbar").show(ui, |ui| {
@@ -944,6 +980,7 @@ impl eframe::App for PddApp {
                 CanvasAction::BringToFront => self.reorder(true),
                 CanvasAction::SendToBack => self.reorder(false),
                 CanvasAction::SetTableColor(c) => self.set_table_color(c),
+                CanvasAction::ResetRoutes => self.reset_routes(false),
                 CanvasAction::Status(s) => self.status = s,
             }
         }
@@ -971,5 +1008,11 @@ impl eframe::App for PddApp {
             self.history.commit(&self.diagram);
         }
         self.update_title(&ctx);
+
+        // Menus and dialogs run after the canvas was painted: if they changed
+        // the diagram, paint again so the screen does not show a stale frame.
+        if self.layout_cache.as_ref().is_some_and(|(d, _)| *d != self.diagram) {
+            ctx.request_repaint();
+        }
     }
 }
