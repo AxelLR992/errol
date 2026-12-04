@@ -15,14 +15,18 @@ use crate::dialogs::sql::{SqlDialog, SqlDialogResult};
 use crate::dialogs::{self, Sheet};
 use crate::history::History;
 use crate::icons::{tool_button, Tool};
+use crate::recent::RecentFiles;
+use crate::welcome::{self, WelcomeAction};
 
-const APP_NAME: &str = "Errol";
+pub const APP_NAME: &str = "Errol";
 
 /// Something that would discard unsaved changes.
 #[derive(Debug, Clone)]
 enum Pending {
     New,
     Open(Option<PathBuf>),
+    /// Close the diagram and go back to the welcome screen.
+    Close,
     Quit,
 }
 
@@ -62,6 +66,9 @@ pub struct ErrolApp {
     /// Layout of the diagram it was computed for (recomputed on change only).
     layout_cache: Option<(Diagram, Rc<Layout>)>,
     route_cache: scene::RouteCache,
+    /// The welcome screen is shown instead of the editor.
+    welcome: bool,
+    recent: RecentFiles,
 }
 
 impl ErrolApp {
@@ -91,6 +98,8 @@ impl ErrolApp {
             allow_close: false,
             layout_cache: None,
             route_cache: scene::RouteCache::default(),
+            welcome: true,
+            recent: RecentFiles::load(),
         };
         if let Some(p) = path {
             app.open_path(p);
@@ -158,6 +167,7 @@ impl ErrolApp {
         self.tool = Tool::Pointer;
         self.canvas = CanvasState::default();
         self.canvas.auto_fit = true;
+        self.welcome = false;
     }
 
     fn request(&mut self, p: Pending) {
@@ -186,6 +196,11 @@ impl ErrolApp {
                     self.open_path(path);
                 }
             }
+            Pending::Close => {
+                self.load_diagram(Diagram::default(), None);
+                self.welcome = true;
+                self.status = "Ready.".into();
+            }
             Pending::Quit => {
                 self.allow_close = true;
             }
@@ -193,9 +208,15 @@ impl ErrolApp {
     }
 
     fn open_path(&mut self, path: PathBuf) {
+        if !path.exists() && self.recent.files.iter().any(|f| f.path == path) {
+            self.recent.remove(&path);
+            self.error = Some(format!("{} no longer exists. It was removed from the recent diagrams.", path.display()));
+            return;
+        }
         match io::load(&path) {
             Ok(d) => {
                 self.status = format!("Opened {}", path.display());
+                self.recent.touch(&path, &d.name);
                 self.load_diagram(d, Some(path));
             }
             Err(e) => self.error = Some(e),
@@ -216,6 +237,7 @@ impl ErrolApp {
             Ok(()) => {
                 self.saved = self.diagram.clone();
                 self.status = format!("Saved {}", path.display());
+                self.recent.touch(&path, &self.diagram.name);
                 self.path = Some(path);
                 true
             }
@@ -436,6 +458,9 @@ impl ErrolApp {
         if sc(cmd, Key::O) {
             self.request(Pending::Open(None));
         }
+        if sc(cmd, Key::W) {
+            self.request(Pending::Close);
+        }
         if sc(cmd_shift, Key::S) {
             self.save(true);
         } else if sc(cmd, Key::S) {
@@ -529,6 +554,10 @@ impl ErrolApp {
                 }
                 if ui.add(egui::Button::new("Open…").shortcut_text("Ctrl+O")).clicked() {
                     self.request(Pending::Open(None));
+                }
+                self.recent_menu(ui);
+                if ui.add(egui::Button::new("Close").shortcut_text("Ctrl+W")).on_hover_text("Close the diagram and go back to the welcome screen").clicked() {
+                    self.request(Pending::Close);
                 }
                 ui.separator();
                 if ui.add(egui::Button::new("Save").shortcut_text("Ctrl+S")).clicked() {
@@ -830,6 +859,54 @@ impl ErrolApp {
         dlg.set_selection(&self.diagram, &self.selection, for_selection);
     }
 
+    fn recent_menu(&mut self, ui: &mut Ui) {
+        ui.add_enabled_ui(!self.recent.files.is_empty(), |ui| {
+            ui.menu_button("Open recent", |ui| {
+                let mut open = None;
+                for (i, f) in self.recent.files.iter().enumerate() {
+                    let label = format!("{}  {}", i + 1, f.path.file_name().map(|n| n.to_string_lossy()).unwrap_or_default());
+                    if ui.button(label).on_hover_text(f.path.display().to_string()).clicked() {
+                        open = Some(f.path.clone());
+                    }
+                }
+                ui.separator();
+                if ui.button("Clear list").clicked() {
+                    self.recent.clear();
+                }
+                if let Some(p) = open {
+                    self.request(Pending::Open(Some(p)));
+                }
+            });
+        });
+    }
+
+    /// The welcome screen replaces the whole editor.
+    fn welcome_ui(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        let sc = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(m, k)));
+        let modal_open = self.error.is_some();
+        let mut action = None;
+        if !modal_open && sc(Modifiers::COMMAND, Key::N) {
+            action = Some(WelcomeAction::New);
+        }
+        if !modal_open && sc(Modifiers::COMMAND, Key::O) {
+            action = Some(WelcomeAction::Open);
+        }
+        egui::CentralPanel::default().show(ui, |ui| {
+            if let Some(a) = welcome::show(ui, &self.recent) {
+                action = Some(a);
+            }
+        });
+        match action {
+            Some(WelcomeAction::New) => self.perform(Pending::New),
+            Some(WelcomeAction::Open) => self.perform(Pending::Open(None)),
+            Some(WelcomeAction::OpenRecent(p)) => self.perform(Pending::Open(Some(p))),
+            Some(WelcomeAction::Forget(p)) => self.recent.remove(&p),
+            Some(WelcomeAction::ClearRecent) => self.recent.clear(),
+            None => {}
+        }
+    }
+
     fn modals(&mut self, ctx: &egui::Context) {
         if let Some(p) = self.confirm.clone() {
             let mut choice: Option<i32> = None;
@@ -914,12 +991,12 @@ impl ErrolApp {
     }
 
     fn update_title(&mut self, ctx: &egui::Context) {
-        let title = format!(
+        let title = if self.welcome { APP_NAME.to_string() } else { format!(
             "{}{} — {} — {APP_NAME}",
             if self.dirty() { "● " } else { "" },
             self.diagram.name,
             self.file_name()
-        );
+        ) };
         if title != self.title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
             self.title = title;
@@ -940,12 +1017,34 @@ impl eframe::App for ErrolApp {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
 
+        // A diagram file dropped onto the window is opened.
+        let dropped = ctx.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf()).filter(|p| !p.as_os_str().is_empty()));
+        if let Some(path) = dropped {
+            self.request(Pending::Open(Some(path)));
+        }
+
+
         // Objects may have disappeared (undo, delete…).
         let d = &self.diagram;
         self.selection.retain(|id| d.kind_of(*id).is_some());
 
-        let layout = self.layout();
-        self.shortcuts(&ctx, &layout);
+        let was_welcome = self.welcome;
+        if !self.welcome {
+            let layout = self.layout();
+            self.shortcuts(&ctx, &layout);
+        }
+        // Checked after the shortcuts, so that Ctrl+W shows the welcome screen
+        // in the same frame.
+        if self.welcome {
+            self.welcome_ui(ui);
+            self.modals(&ctx);
+            self.update_title(&ctx);
+            // Switching screens: paint once more so the window never shows a stale frame.
+            if self.welcome != was_welcome || !self.welcome {
+                ctx.request_repaint();
+            }
+            return;
+        }
         let layout = self.layout();
 
         egui::Panel::top("menu").show(ui, |ui| self.menu_bar(ui, &layout));
@@ -1027,7 +1126,7 @@ impl eframe::App for ErrolApp {
 
         // Menus and dialogs run after the canvas was painted: if they changed
         // the diagram, paint again so the screen does not show a stale frame.
-        if self.layout_cache.as_ref().is_some_and(|(d, _)| *d != self.diagram) {
+        if self.welcome || self.layout_cache.as_ref().is_some_and(|(d, _)| *d != self.diagram) {
             ctx.request_repaint();
         }
     }

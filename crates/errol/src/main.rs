@@ -5,7 +5,9 @@ mod canvas;
 mod dialogs;
 mod history;
 mod icons;
+mod recent;
 mod util;
+mod welcome;
 
 fn main() -> eframe::Result {
     let path = std::env::args_os().nth(1).map(std::path::PathBuf::from);

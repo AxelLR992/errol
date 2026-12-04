@@ -9,7 +9,7 @@ historical society in *Fields of Mistria*.
 ## Run
 
 ```sh
-cargo run --release -p errol                                      # empty diagram
+cargo run --release -p errol                                      # welcome screen
 cargo run --release -p errol -- examples/ecommerce.errol.json     # open a file
 cargo test --workspace
 ```
@@ -42,6 +42,10 @@ cargo test --workspace
 * Property sheets that edit live, with OK and Cancel (Cancel reverts only what that sheet
   changed) and a SQL **Preview** tab, undo/redo, copy/paste (also between windows), duplicate, align, z-order, browser panel, grid with snapping,
   zoom/pan, and orthogonal or straight reference lines.
+
+The welcome screen, shown at startup and after *File ▸ Close* (`Ctrl+W`), creates a new
+diagram, reopens a recent one or opens a file. Diagram files can also be dropped onto the
+window.
 
 ### Mouse and keyboard
 
