@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/pdd-core", "crates/pdd-app"]
+members = ["crates/errol-core", "crates/errol"]
 
 [workspace.package]
 version = "0.1.0"

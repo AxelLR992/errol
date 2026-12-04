@@ -1,4 +1,4 @@
-# Physical Data Diagrams (PDD): plan
+# Errol: plan
 
 A Rust desktop application that works like PowerDesigner's Physical Data Model diagrams,
 and only those diagrams.
@@ -9,7 +9,7 @@ and only those diagrams.
 |---|---|---|
 | GUI toolkit | `eframe`/`egui` (native, wgpu/glow) | Pure Rust and cross-platform (Linux/Windows/macOS). Custom canvas drawing is straightforward and there are no web dependencies. |
 | File dialogs | `rfd` | Native open/save dialogs. |
-| Storage format | JSON (`*.pdd.json`) with a `format_version` field | Human readable, diffable in git, native `serde` support, and easy to migrate. Elements are kept in `Vec`s, so their order is stable and diffs stay clean. |
+| Storage format | JSON (`*.errol.json`) with a `format_version` field | Human readable, diffable in git, native `serde` support, and easy to migrate. Elements are kept in `Vec`s, so their order is stable and diffs stay clean. |
 | IDs | UUID v4 per object | Stable references between objects (columns ↔ keys ↔ FKs) that survive renames. |
 | Rendering | A single **scene/display-list** built in the core (`Vec<Prim>`) | The canvas and the SVG/PNG export draw the same primitives, so exports look exactly like the screen. |
 | Text metrics | Monospace font (Hack) with a fixed advance (0.6 em) | The core can lay out text without a GUI. The SVG export embeds a matching font stack, and the PNG export loads Hack explicitly. |
@@ -21,7 +21,7 @@ and only those diagrams.
 
 ```
 crates/
-  pdd-core/        # no GUI dependency: model, dialects, scene, exports, checks, tests
+  errol-core/        # no GUI dependency: model, dialects, scene, exports, checks, tests
     model.rs       # Diagram, Table, Column, Key, Index, Reference, Shape, styles
     ops.rs         # editing operations (create reference with FK-column migration, delete cascade…)
     dialect/       # Dialect trait, registry, postgres.rs
@@ -29,7 +29,7 @@ crates/
     export/        # svg.rs, png.rs, (sql via dialect)
     check.rs       # "Check Model" (like PowerDesigner)
     io.rs          # load/save JSON + format migration
-  pdd-app/         # eframe desktop application
+  errol/         # eframe desktop application
     app.rs         # menus, shortcuts, file handling, panels
     canvas.rs      # pan/zoom, tools, hit testing, selection, dragging, resizing
     dialogs/       # table / reference / shape property sheets, SQL preview, check results
@@ -81,7 +81,7 @@ examples/          # sample diagrams
 
 ## 6. Adding another database engine later
 
-1. Create `crates/pdd-core/src/dialect/<engine>.rs` implementing `Dialect`.
+1. Create `crates/errol-core/src/dialect/<engine>.rs` implementing `Dialect`.
 2. Register it in `dialect::registry()`.
 3. The UI picks the type list, index methods and DDL from the diagram's `dbms` field, so
    nothing else changes. Per-engine extras go in `Column::extra`/`Table::extra` maps, which the
