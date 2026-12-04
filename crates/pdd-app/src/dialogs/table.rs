@@ -166,7 +166,9 @@ fn columns(ui: &mut Ui, d: &mut Diagram, id: Id, dialect: &dyn Dialect) {
         match a {
             ColAction::Up(i) => d.table_mut(id).unwrap().columns.swap(i, i - 1),
             ColAction::Down(i) => d.table_mut(id).unwrap().columns.swap(i, i + 1),
-            ColAction::Delete(c) => ops::remove_column(d, id, c),
+            ColAction::Delete(c) => {
+                ops::remove_column(d, id, c);
+            }
             ColAction::Insert(i) => {
                 let t = d.table_mut(id).unwrap();
                 let first = t.columns.is_empty();

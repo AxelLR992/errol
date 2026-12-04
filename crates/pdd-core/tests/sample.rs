@@ -174,7 +174,7 @@ fn sample_diagram_end_to_end() {
         "CONSTRAINT pk_customers PRIMARY KEY (id)",
         "CONSTRAINT ak_customers_email UNIQUE (email)",
         "created_at timestamptz DEFAULT now() NOT NULL",
-        "CONSTRAINT pk_order_items PRIMARY KEY (orders_id, products_id)",
+        "CONSTRAINT pk_order_items PRIMARY KEY (order_id, product_id)",
         "CREATE INDEX ix_orders_status_placed ON sales.orders (status, placed_at DESC);",
         "CREATE INDEX ix_products_tags ON catalog.products USING gin (tags);",
         "CREATE INDEX ix_products_lower_name ON catalog.products ((lower(name)));",

@@ -7,6 +7,7 @@ pub mod export;
 pub mod geom;
 pub mod io;
 pub mod model;
+pub mod naming;
 pub mod ops;
 pub mod route;
 pub mod scene;

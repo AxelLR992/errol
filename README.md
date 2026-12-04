@@ -19,9 +19,11 @@ cargo test --workspace
   comment), primary key, unique keys (`<ak>`), check constraints, schema, comment and color.
 * **References**: one reference is exactly one `FOREIGN KEY`. Drag from the **child** table
   to the **parent** table with the Reference tool, and the parent key columns are migrated
-  into the child (an existing column is reused when it matches). Joins, ON DELETE/UPDATE
-  and DEFERRABLE are editable. Cardinality is derived from the physical model: nullable FK
-  columns draw a dashed line, and unique FK columns make the reference one-to-one.
+  into the child, named after the singular parent (`rigs.id` → `wells.rig_id`; an existing
+  matching column is reused). Deleting the last FK column of a reference deletes it.
+  Joins, ON DELETE/UPDATE and DEFERRABLE are editable. Cardinality is derived from the
+  physical model: nullable FK columns draw a dashed line, and unique FK columns make the
+  reference one-to-one.
 * **Reference lines** are routed orthogonally around tables automatically. Drag any segment
   to route a line by hand. The segment moves perpendicular to itself and the ends stay
   attached when tables move. Use *Reset route* (context menu or Format menu) to go back to

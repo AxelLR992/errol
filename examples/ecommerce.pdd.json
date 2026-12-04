@@ -5,7 +5,7 @@
   "dbms": "postgresql",
   "tables": [
     {
-      "id": "c3ec00e4-0453-4673-b522-9a2dc03448a0",
+      "id": "d6f64101-910a-48af-9ebf-35dd9b32f426",
       "name": "customers",
       "schema": "",
       "comment": "Registered customers",
@@ -21,7 +21,7 @@
       ],
       "columns": [
         {
-          "id": "91056cc3-dc52-4354-a5fd-2633f7c361f0",
+          "id": "54fcbcb4-2924-4c73-bb60-26eb32535c71",
           "name": "id",
           "data_type": {
             "name": "bigint",
@@ -35,7 +35,7 @@
           "comment": ""
         },
         {
-          "id": "d652df4a-1d49-41db-bd21-2a5e1a867222",
+          "id": "94b1965c-45d7-4e26-a476-66696f60c9f9",
           "name": "email",
           "data_type": {
             "name": "varchar",
@@ -49,7 +49,7 @@
           "comment": ""
         },
         {
-          "id": "3babad8a-5aaa-4614-98f4-f0b7527ef526",
+          "id": "1f152f3c-ba5a-418f-a771-430df79dfeaf",
           "name": "full_name",
           "data_type": {
             "name": "varchar",
@@ -63,7 +63,7 @@
           "comment": ""
         },
         {
-          "id": "0d104951-a642-49cf-904e-3d05a41f7a73",
+          "id": "02336121-8859-4fa5-92a1-c20a442011cb",
           "name": "created_at",
           "data_type": {
             "name": "timestamptz",
@@ -78,18 +78,18 @@
         }
       ],
       "primary_key": {
-        "id": "8d0048d9-252c-42ba-aae6-770b527e019b",
+        "id": "24db7b85-1d03-4e7f-bd74-145183261c1b",
         "name": "pk_customers",
         "columns": [
-          "91056cc3-dc52-4354-a5fd-2633f7c361f0"
+          "54fcbcb4-2924-4c73-bb60-26eb32535c71"
         ]
       },
       "unique_keys": [
         {
-          "id": "f32c79b4-1d00-46d6-b485-e8efdfdd6391",
+          "id": "e0621812-b3ae-41ab-acaa-29a5a9d1c2c6",
           "name": "ak_customers_email",
           "columns": [
-            "d652df4a-1d49-41db-bd21-2a5e1a867222"
+            "94b1965c-45d7-4e26-a476-66696f60c9f9"
           ]
         }
       ],
@@ -97,7 +97,7 @@
       "checks": []
     },
     {
-      "id": "8a94335a-bda1-4b63-902c-fd5099d022f2",
+      "id": "feda6675-28b7-48fa-9e9a-bbf463b7f418",
       "name": "addresses",
       "schema": "",
       "comment": "",
@@ -113,7 +113,7 @@
       ],
       "columns": [
         {
-          "id": "06142930-92ab-4189-83d1-006c57e1990d",
+          "id": "a168c321-9751-4856-b218-a5dbbc55201d",
           "name": "id",
           "data_type": {
             "name": "bigint",
@@ -127,7 +127,7 @@
           "comment": ""
         },
         {
-          "id": "58366f0d-28bd-4cbf-b211-5d29ee2195bc",
+          "id": "6e376132-6522-4497-978f-74bccf17ea30",
           "name": "street",
           "data_type": {
             "name": "varchar",
@@ -141,7 +141,7 @@
           "comment": ""
         },
         {
-          "id": "6f4ace8a-0c06-444c-8ab4-ba40b2757931",
+          "id": "147c293f-6d6f-4543-91f2-4dbcb5354c75",
           "name": "city",
           "data_type": {
             "name": "varchar",
@@ -155,7 +155,7 @@
           "comment": ""
         },
         {
-          "id": "a85af4cd-0b5b-4264-a341-2564b859b5b8",
+          "id": "f6267db3-e5ee-4762-8113-199959906786",
           "name": "country_code",
           "data_type": {
             "name": "char",
@@ -169,8 +169,8 @@
           "comment": ""
         },
         {
-          "id": "fb113a29-cbe7-495c-ac7b-861c14fdcf57",
-          "name": "customers_id",
+          "id": "af01019a-454d-4f95-a48a-72d7cf28be80",
+          "name": "customer_id",
           "data_type": {
             "name": "bigint",
             "length": null,
@@ -184,10 +184,10 @@
         }
       ],
       "primary_key": {
-        "id": "6b1038e6-3147-4469-9ef4-17fde1b8aa29",
+        "id": "ff76abc7-ef36-421e-98be-6d06bb1cac0b",
         "name": "pk_addresses",
         "columns": [
-          "06142930-92ab-4189-83d1-006c57e1990d"
+          "a168c321-9751-4856-b218-a5dbbc55201d"
         ]
       },
       "unique_keys": [],
@@ -195,7 +195,7 @@
       "checks": []
     },
     {
-      "id": "126cf703-fd1a-482e-a151-a15443e04cfd",
+      "id": "c61de264-87e8-4063-a80a-13f229f043a9",
       "name": "orders",
       "schema": "sales",
       "comment": "",
@@ -211,7 +211,7 @@
       ],
       "columns": [
         {
-          "id": "7c1df41f-2bdd-45a0-8069-64bdb9392386",
+          "id": "af26bce0-0cb3-415f-ab8d-0edb7e6ada8b",
           "name": "id",
           "data_type": {
             "name": "bigint",
@@ -225,7 +225,7 @@
           "comment": ""
         },
         {
-          "id": "0e6fd5bb-2431-4a4a-a5d1-904eb684a46c",
+          "id": "78427d44-0293-44e7-b317-a80b0e28af21",
           "name": "status",
           "data_type": {
             "name": "order_status",
@@ -239,7 +239,7 @@
           "comment": ""
         },
         {
-          "id": "574f1e7d-cea3-47e9-b562-cc66cd03255e",
+          "id": "d91b15ee-c50a-4430-9b82-c53a02dcfcea",
           "name": "placed_at",
           "data_type": {
             "name": "timestamptz",
@@ -253,7 +253,7 @@
           "comment": ""
         },
         {
-          "id": "f6f293d0-26ad-477c-9150-9188f921be42",
+          "id": "0afd9d36-79ea-432b-b2ce-f9d2e161788f",
           "name": "total",
           "data_type": {
             "name": "numeric",
@@ -267,8 +267,8 @@
           "comment": ""
         },
         {
-          "id": "f65b63b1-204a-42eb-80d2-599e2ab1ae71",
-          "name": "customers_id",
+          "id": "99e26bff-c699-4971-afe2-6123098c1cbb",
+          "name": "customer_id",
           "data_type": {
             "name": "bigint",
             "length": null,
@@ -281,8 +281,8 @@
           "comment": ""
         },
         {
-          "id": "b7481f6d-dd25-44d8-80ec-51d0423fa860",
-          "name": "addresses_id",
+          "id": "8d845b98-f087-4e46-9dff-7b47120acfa4",
+          "name": "address_id",
           "data_type": {
             "name": "bigint",
             "length": null,
@@ -296,27 +296,27 @@
         }
       ],
       "primary_key": {
-        "id": "e7494f61-0095-4e19-860c-107123413e46",
+        "id": "fd693a35-81c2-4251-a9f8-9b9de61360ad",
         "name": "pk_orders",
         "columns": [
-          "7c1df41f-2bdd-45a0-8069-64bdb9392386"
+          "af26bce0-0cb3-415f-ab8d-0edb7e6ada8b"
         ]
       },
       "unique_keys": [],
       "indexes": [
         {
-          "id": "6aba9cb8-6738-4c98-8a29-72d20205650b",
+          "id": "2f21bdd9-143e-43bb-a5db-3b4bd4289c26",
           "name": "ix_orders_status_placed",
           "unique": false,
           "method": "",
           "columns": [
             {
-              "column": "0e6fd5bb-2431-4a4a-a5d1-904eb684a46c",
+              "column": "78427d44-0293-44e7-b317-a80b0e28af21",
               "expression": null,
               "descending": false
             },
             {
-              "column": "574f1e7d-cea3-47e9-b562-cc66cd03255e",
+              "column": "d91b15ee-c50a-4430-9b82-c53a02dcfcea",
               "expression": null,
               "descending": true
             }
@@ -327,14 +327,14 @@
       ],
       "checks": [
         {
-          "id": "7c86429d-1eec-441c-a456-6022a48554e0",
+          "id": "0d3a460c-1149-495e-a497-c40c6c98dada",
           "name": "ck_orders_total",
           "expression": "total >= 0"
         }
       ]
     },
     {
-      "id": "fde93f7d-ece1-425c-ad71-624538a838a8",
+      "id": "3fbdf56d-d0a8-4c95-8dc3-7dc711ee3eab",
       "name": "products",
       "schema": "catalog",
       "comment": "",
@@ -350,7 +350,7 @@
       ],
       "columns": [
         {
-          "id": "387229d5-771d-404c-a64b-7e0dae7d5ebe",
+          "id": "fb14e8c8-99d9-4d88-9fcd-8ad5c9439757",
           "name": "id",
           "data_type": {
             "name": "bigint",
@@ -364,7 +364,7 @@
           "comment": ""
         },
         {
-          "id": "a406c774-e6e0-4289-8d38-bec7ef0c5c5b",
+          "id": "2b4a0eeb-8e9b-416a-bd0f-83cd1b8b661e",
           "name": "sku",
           "data_type": {
             "name": "varchar",
@@ -378,7 +378,7 @@
           "comment": ""
         },
         {
-          "id": "1c9ac193-cff2-437d-ba2c-976c697da247",
+          "id": "e8a847d3-1a3b-4ac6-80ee-ec3e4483e020",
           "name": "name",
           "data_type": {
             "name": "varchar",
@@ -392,7 +392,7 @@
           "comment": ""
         },
         {
-          "id": "ef0380dd-fa59-49d8-a596-42e23b8ab446",
+          "id": "6bbc73d0-6c25-4b60-8c11-287636c3f07e",
           "name": "price",
           "data_type": {
             "name": "numeric",
@@ -406,7 +406,7 @@
           "comment": ""
         },
         {
-          "id": "0556b7c0-945f-4b6c-a1d3-ed2c758c825d",
+          "id": "debeef77-9ab2-49c0-8ad7-32fd2b5ad39f",
           "name": "tags",
           "data_type": {
             "name": "text",
@@ -420,7 +420,7 @@
           "comment": ""
         },
         {
-          "id": "bf405962-5942-422d-9c65-56986f133fc1",
+          "id": "38d30392-16a6-4490-bf3d-4b3daa590fe3",
           "name": "attributes",
           "data_type": {
             "name": "jsonb",
@@ -435,30 +435,30 @@
         }
       ],
       "primary_key": {
-        "id": "78f3e1d3-11d2-4ecb-b64f-cfb6129d4a71",
+        "id": "7c1fff13-64b5-4b13-bb77-2b841289b6e5",
         "name": "pk_products",
         "columns": [
-          "387229d5-771d-404c-a64b-7e0dae7d5ebe"
+          "fb14e8c8-99d9-4d88-9fcd-8ad5c9439757"
         ]
       },
       "unique_keys": [
         {
-          "id": "f84ecfe1-c1c2-42a2-b075-08be67263851",
+          "id": "a04bf7cd-510f-4cf9-a684-90d5890ae451",
           "name": "ak_products_sku",
           "columns": [
-            "a406c774-e6e0-4289-8d38-bec7ef0c5c5b"
+            "2b4a0eeb-8e9b-416a-bd0f-83cd1b8b661e"
           ]
         }
       ],
       "indexes": [
         {
-          "id": "a19af3b3-5af4-4b16-b1c8-4940b935dbb3",
+          "id": "58ad43c1-e65b-4a70-ada1-28312ede03b8",
           "name": "ix_products_tags",
           "unique": false,
           "method": "gin",
           "columns": [
             {
-              "column": "0556b7c0-945f-4b6c-a1d3-ed2c758c825d",
+              "column": "debeef77-9ab2-49c0-8ad7-32fd2b5ad39f",
               "expression": null,
               "descending": false
             }
@@ -467,7 +467,7 @@
           "include": []
         },
         {
-          "id": "bcd9c164-d6a7-47d1-b195-5f42463081be",
+          "id": "68c77114-d7ae-44a4-a436-2f6fa621b6e9",
           "name": "ix_products_lower_name",
           "unique": false,
           "method": "",
@@ -485,7 +485,7 @@
       "checks": []
     },
     {
-      "id": "79954553-2ed3-4ecd-9289-2d7d4e57129f",
+      "id": "3e9284c6-a393-4483-aa84-953bc1bc2ee0",
       "name": "order_items",
       "schema": "sales",
       "comment": "",
@@ -501,8 +501,8 @@
       ],
       "columns": [
         {
-          "id": "865150a7-af4b-48fc-9839-1c1d2efe3e4c",
-          "name": "orders_id",
+          "id": "7e5f93de-0fa3-40b6-9103-02e8f07d839f",
+          "name": "order_id",
           "data_type": {
             "name": "bigint",
             "length": null,
@@ -515,8 +515,8 @@
           "comment": ""
         },
         {
-          "id": "bf3321c7-7eff-42b0-b1d5-92a6e5ceda29",
-          "name": "products_id",
+          "id": "8218175a-1ac6-428f-8945-b2f7da4b594f",
+          "name": "product_id",
           "data_type": {
             "name": "bigint",
             "length": null,
@@ -529,7 +529,7 @@
           "comment": ""
         },
         {
-          "id": "3758db83-9e9d-4bff-983f-2703d9f82a8a",
+          "id": "226bb956-6a10-42c1-8480-5262a9061f1b",
           "name": "quantity",
           "data_type": {
             "name": "integer",
@@ -543,7 +543,7 @@
           "comment": ""
         },
         {
-          "id": "b2da4a4f-b590-4e12-a96f-19b8b9303da7",
+          "id": "6e64c580-d281-4914-8972-460db29d1e30",
           "name": "unit_price",
           "data_type": {
             "name": "numeric",
@@ -558,25 +558,25 @@
         }
       ],
       "primary_key": {
-        "id": "75b32dd4-c691-4a6e-9e7c-48a8fd83d567",
+        "id": "235f3332-7f72-4559-8a50-8abf12e13adf",
         "name": "pk_order_items",
         "columns": [
-          "865150a7-af4b-48fc-9839-1c1d2efe3e4c",
-          "bf3321c7-7eff-42b0-b1d5-92a6e5ceda29"
+          "7e5f93de-0fa3-40b6-9103-02e8f07d839f",
+          "8218175a-1ac6-428f-8945-b2f7da4b594f"
         ]
       },
       "unique_keys": [],
       "indexes": [],
       "checks": [
         {
-          "id": "da2c7539-7790-43d3-981d-d197a7e02fd8",
+          "id": "1fc04b64-372d-4b93-b301-ea7c7c44cc3d",
           "name": "ck_items_qty",
           "expression": "quantity > 0"
         }
       ]
     },
     {
-      "id": "1f389dc1-85df-4ba1-8013-9ee8a1ff5723",
+      "id": "3d737a11-afe1-4011-b3e5-814b1ab0c80e",
       "name": "customer_profiles",
       "schema": "",
       "comment": "",
@@ -592,8 +592,8 @@
       ],
       "columns": [
         {
-          "id": "7ca1f116-dbc6-449e-9c6f-4af5a3c67930",
-          "name": "customers_id",
+          "id": "08eda98f-957a-41e8-89a6-ef116f131ce0",
+          "name": "customer_id",
           "data_type": {
             "name": "bigint",
             "length": null,
@@ -606,7 +606,7 @@
           "comment": ""
         },
         {
-          "id": "0d0527d4-0b2c-4c52-a15b-c2a07d4dfa1f",
+          "id": "3cb97d16-447e-4717-854e-8125a1d94b4b",
           "name": "bio",
           "data_type": {
             "name": "text",
@@ -620,7 +620,7 @@
           "comment": ""
         },
         {
-          "id": "bc5a90c2-9009-4e4f-8a1a-c4845629b253",
+          "id": "7e343177-8038-4c84-ac0d-45b8d082fc90",
           "name": "avatar",
           "data_type": {
             "name": "bytea",
@@ -635,10 +635,10 @@
         }
       ],
       "primary_key": {
-        "id": "015a7b6e-04ae-4f48-9bf0-c2a44017f4b0",
+        "id": "b568e237-7c6c-4bd5-8c78-d96db6b22a57",
         "name": "pk_customer_profiles",
         "columns": [
-          "7ca1f116-dbc6-449e-9c6f-4af5a3c67930"
+          "08eda98f-957a-41e8-89a6-ef116f131ce0"
         ]
       },
       "unique_keys": [],
@@ -646,7 +646,7 @@
       "checks": []
     },
     {
-      "id": "a175d33a-4e4f-44d0-8558-979e45ae015d",
+      "id": "42fd37b3-5182-4c26-818e-7ca3967a7621",
       "name": "employees",
       "schema": "",
       "comment": "",
@@ -662,7 +662,7 @@
       ],
       "columns": [
         {
-          "id": "8cd586b7-a182-4e35-a349-b431adf2c5e4",
+          "id": "e266a3c9-4d30-443f-b55f-032cf7493733",
           "name": "id",
           "data_type": {
             "name": "bigint",
@@ -676,7 +676,7 @@
           "comment": ""
         },
         {
-          "id": "05140836-fbf2-420f-948d-8a50ff44475a",
+          "id": "64443eda-1923-4360-89b0-d222e9bb6658",
           "name": "name",
           "data_type": {
             "name": "varchar",
@@ -690,7 +690,7 @@
           "comment": ""
         },
         {
-          "id": "065d8b24-cb47-4107-85ba-7a9643f3c1c3",
+          "id": "ca26ab51-1224-496d-a178-37d07808785e",
           "name": "manager_id",
           "data_type": {
             "name": "bigint",
@@ -705,10 +705,10 @@
         }
       ],
       "primary_key": {
-        "id": "5d536bc2-9f4b-465e-8add-18fab2221e69",
+        "id": "58656c73-4644-4e40-a396-8fe2ee119bd8",
         "name": "pk_employees",
         "columns": [
-          "8cd586b7-a182-4e35-a349-b431adf2c5e4"
+          "e266a3c9-4d30-443f-b55f-032cf7493733"
         ]
       },
       "unique_keys": [],
@@ -718,15 +718,15 @@
   ],
   "references": [
     {
-      "id": "c1be5ae7-7151-41b8-b601-18185d369bb6",
+      "id": "936b3548-3ea8-4f2d-b135-7960011e20ce",
       "name": "fk_addresses_customers",
       "comment": "",
-      "parent": "c3ec00e4-0453-4673-b522-9a2dc03448a0",
-      "child": "8a94335a-bda1-4b63-902c-fd5099d022f2",
+      "parent": "d6f64101-910a-48af-9ebf-35dd9b32f426",
+      "child": "feda6675-28b7-48fa-9e9a-bbf463b7f418",
       "joins": [
         {
-          "parent_column": "91056cc3-dc52-4354-a5fd-2633f7c361f0",
-          "child_column": "fb113a29-cbe7-495c-ac7b-861c14fdcf57"
+          "parent_column": "54fcbcb4-2924-4c73-bb60-26eb32535c71",
+          "child_column": "af01019a-454d-4f95-a48a-72d7cf28be80"
         }
       ],
       "on_delete": "cascade",
@@ -735,15 +735,15 @@
       "waypoints": []
     },
     {
-      "id": "19528159-6887-43ea-9d32-c7398202f9a8",
+      "id": "554b21d8-6744-43e4-9534-71b1032cb6f1",
       "name": "fk_orders_customers",
       "comment": "",
-      "parent": "c3ec00e4-0453-4673-b522-9a2dc03448a0",
-      "child": "126cf703-fd1a-482e-a151-a15443e04cfd",
+      "parent": "d6f64101-910a-48af-9ebf-35dd9b32f426",
+      "child": "c61de264-87e8-4063-a80a-13f229f043a9",
       "joins": [
         {
-          "parent_column": "91056cc3-dc52-4354-a5fd-2633f7c361f0",
-          "child_column": "f65b63b1-204a-42eb-80d2-599e2ab1ae71"
+          "parent_column": "54fcbcb4-2924-4c73-bb60-26eb32535c71",
+          "child_column": "99e26bff-c699-4971-afe2-6123098c1cbb"
         }
       ],
       "on_delete": "no_action",
@@ -752,15 +752,15 @@
       "waypoints": []
     },
     {
-      "id": "283e1c91-8e23-439f-99e2-d890ded70ab2",
+      "id": "57dcbfda-5ddd-4483-b7f0-4b65abb77966",
       "name": "fk_orders_addresses",
       "comment": "",
-      "parent": "8a94335a-bda1-4b63-902c-fd5099d022f2",
-      "child": "126cf703-fd1a-482e-a151-a15443e04cfd",
+      "parent": "feda6675-28b7-48fa-9e9a-bbf463b7f418",
+      "child": "c61de264-87e8-4063-a80a-13f229f043a9",
       "joins": [
         {
-          "parent_column": "06142930-92ab-4189-83d1-006c57e1990d",
-          "child_column": "b7481f6d-dd25-44d8-80ec-51d0423fa860"
+          "parent_column": "a168c321-9751-4856-b218-a5dbbc55201d",
+          "child_column": "8d845b98-f087-4e46-9dff-7b47120acfa4"
         }
       ],
       "on_delete": "set_null",
@@ -769,15 +769,15 @@
       "waypoints": []
     },
     {
-      "id": "d74696bb-c96b-4faa-9f53-397e9ff77c18",
+      "id": "36374695-8578-4112-a839-b1041c51db89",
       "name": "fk_order_items_orders",
       "comment": "",
-      "parent": "126cf703-fd1a-482e-a151-a15443e04cfd",
-      "child": "79954553-2ed3-4ecd-9289-2d7d4e57129f",
+      "parent": "c61de264-87e8-4063-a80a-13f229f043a9",
+      "child": "3e9284c6-a393-4483-aa84-953bc1bc2ee0",
       "joins": [
         {
-          "parent_column": "7c1df41f-2bdd-45a0-8069-64bdb9392386",
-          "child_column": "865150a7-af4b-48fc-9839-1c1d2efe3e4c"
+          "parent_column": "af26bce0-0cb3-415f-ab8d-0edb7e6ada8b",
+          "child_column": "7e5f93de-0fa3-40b6-9103-02e8f07d839f"
         }
       ],
       "on_delete": "cascade",
@@ -786,15 +786,15 @@
       "waypoints": []
     },
     {
-      "id": "1c3ad240-2944-4ede-b30d-635ef154d49f",
+      "id": "956d1dc7-388b-49e2-bf6c-8366815fa2e8",
       "name": "fk_order_items_products",
       "comment": "",
-      "parent": "fde93f7d-ece1-425c-ad71-624538a838a8",
-      "child": "79954553-2ed3-4ecd-9289-2d7d4e57129f",
+      "parent": "3fbdf56d-d0a8-4c95-8dc3-7dc711ee3eab",
+      "child": "3e9284c6-a393-4483-aa84-953bc1bc2ee0",
       "joins": [
         {
-          "parent_column": "387229d5-771d-404c-a64b-7e0dae7d5ebe",
-          "child_column": "bf3321c7-7eff-42b0-b1d5-92a6e5ceda29"
+          "parent_column": "fb14e8c8-99d9-4d88-9fcd-8ad5c9439757",
+          "child_column": "8218175a-1ac6-428f-8945-b2f7da4b594f"
         }
       ],
       "on_delete": "no_action",
@@ -803,15 +803,15 @@
       "waypoints": []
     },
     {
-      "id": "c5f92663-d62d-4a38-890c-04cea3070dba",
+      "id": "82f63b8a-fa5b-428b-a78a-18d0f13e877d",
       "name": "fk_customer_profiles_customers",
       "comment": "",
-      "parent": "c3ec00e4-0453-4673-b522-9a2dc03448a0",
-      "child": "1f389dc1-85df-4ba1-8013-9ee8a1ff5723",
+      "parent": "d6f64101-910a-48af-9ebf-35dd9b32f426",
+      "child": "3d737a11-afe1-4011-b3e5-814b1ab0c80e",
       "joins": [
         {
-          "parent_column": "91056cc3-dc52-4354-a5fd-2633f7c361f0",
-          "child_column": "7ca1f116-dbc6-449e-9c6f-4af5a3c67930"
+          "parent_column": "54fcbcb4-2924-4c73-bb60-26eb32535c71",
+          "child_column": "08eda98f-957a-41e8-89a6-ef116f131ce0"
         }
       ],
       "on_delete": "no_action",
@@ -820,15 +820,15 @@
       "waypoints": []
     },
     {
-      "id": "ad30f216-753a-4047-84de-d7730b1a8018",
+      "id": "437c0c43-772d-41dd-b916-c65c7dcb6662",
       "name": "fk_employees_employees",
       "comment": "",
-      "parent": "a175d33a-4e4f-44d0-8558-979e45ae015d",
-      "child": "a175d33a-4e4f-44d0-8558-979e45ae015d",
+      "parent": "42fd37b3-5182-4c26-818e-7ca3967a7621",
+      "child": "42fd37b3-5182-4c26-818e-7ca3967a7621",
       "joins": [
         {
-          "parent_column": "8cd586b7-a182-4e35-a349-b431adf2c5e4",
-          "child_column": "065d8b24-cb47-4107-85ba-7a9643f3c1c3"
+          "parent_column": "e266a3c9-4d30-443f-b55f-032cf7493733",
+          "child_column": "ca26ab51-1224-496d-a178-37d07808785e"
         }
       ],
       "on_delete": "no_action",
@@ -839,7 +839,7 @@
   ],
   "shapes": [
     {
-      "id": "b3b928da-34f3-42f5-ac13-5623309e7e38",
+      "id": "295620eb-a77f-4a38-99fc-b0758d31aeb1",
       "kind": "note",
       "rect": {
         "x": 40.0,
@@ -870,7 +870,7 @@
       "font_size": 12.0
     },
     {
-      "id": "b27cf7db-aace-4870-b10b-4259fe238ab7",
+      "id": "5d2edbc5-2d7a-4eac-a260-1b9ed1bb6c33",
       "kind": "rounded_rectangle",
       "rect": {
         "x": 395.0,
@@ -901,7 +901,7 @@
       "font_size": 12.0
     },
     {
-      "id": "09fef407-3e1f-4bdf-b57c-8692646479a8",
+      "id": "4dcc73d2-b7c2-4026-9dcb-4134eddfdf2f",
       "kind": "text",
       "rect": {
         "x": 400.0,

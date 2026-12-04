@@ -72,22 +72,25 @@ fn migrate_columns(
 
     for pc_id in key_cols {
         let Some(pc) = parent_t.column(pc_id) else { continue };
-        let prefixed = format!("{}_{}", parent_name, pc.name);
+        // `rigs.id` → `rig_id`; the plural spelling (`rigs_id`) is still reused if present.
+        let prefixed = format!("{}_{}", crate::naming::singular_table_name(&parent_name), pc.name);
+        let prefixed_plural = format!("{}_{}", parent_name, pc.name);
+        let is_prefixed = |c: &Column| c.name.eq_ignore_ascii_case(&prefixed) || c.name.eq_ignore_ascii_case(&prefixed_plural);
         let reusable = |c: &Column, t: &Table| {
             !(used.contains(&c.id) || (self_ref && c.id == pc.id)) && dialect.types_compatible(&pc.data_type, &c.data_type)
-                && (c.name.eq_ignore_ascii_case(&prefixed) || (c.name.eq_ignore_ascii_case(&pc.name) && !t.is_pk_column(c.id)))
+                && (is_prefixed(c) || (c.name.eq_ignore_ascii_case(&pc.name) && !t.is_pk_column(c.id)))
         };
         let existing = child_t
             .columns
             .iter()
-            .find(|c| c.name.eq_ignore_ascii_case(&prefixed) && reusable(c, child_t))
+            .find(|c| is_prefixed(c) && reusable(c, child_t))
             .or_else(|| child_t.columns.iter().find(|c| reusable(c, child_t)))
             .map(|c| c.id);
         let cc_id = match existing {
             Some(id) => id,
             None => {
                 let taken = |n: &str| child_t.columns.iter().any(|c| c.name.eq_ignore_ascii_case(n));
-                // A generic `id` is prefixed with the parent name (`customers_id`);
+                // A generic `id` is prefixed with the singular parent name (`customer_id`);
                 // meaningful key names (`customer_code`) are kept as they are.
                 let generic = pc.name.eq_ignore_ascii_case("id");
                 let name = if !self_ref && !generic && !taken(&pc.name) {
@@ -127,19 +130,28 @@ pub fn delete_objects(d: &mut Diagram, ids: &HashSet<Id>) {
 }
 
 /// Removes a column from a table, along with every key/index element and
-/// reference join that uses it.
-pub fn remove_column(d: &mut Diagram, table: Id, column: Id) {
+/// reference join that uses it. A reference whose last join goes away is
+/// deleted: a foreign key cannot exist without columns. Returns the ids of the
+/// deleted references.
+pub fn remove_column(d: &mut Diagram, table: Id, column: Id) -> Vec<Id> {
     if let Some(t) = d.table_mut(table) {
         t.remove_column(column);
     }
+    let mut emptied = Vec::new();
     for r in &mut d.references {
+        let before = r.joins.len();
         if r.child == table {
             r.joins.retain(|j| j.child_column != column);
         }
         if r.parent == table {
             r.joins.retain(|j| j.parent_column != column);
         }
+        if before > 0 && r.joins.is_empty() {
+            emptied.push(r.id);
+        }
     }
+    d.references.retain(|r| !emptied.contains(&r.id));
+    emptied
 }
 
 /// Copies the given objects into a standalone fragment (used by copy/paste and
@@ -302,15 +314,15 @@ mod tests {
         let orders_t = d.table(orders).unwrap();
         assert_eq!(orders_t.columns.len(), 2);
         let fk = &orders_t.columns[1];
-        assert_eq!(fk.name, "customers_id");
+        assert_eq!(fk.name, "customer_id");
         assert_eq!(fk.data_type.name, "bigint");
         assert!(fk.mandatory);
         assert_eq!(d.reference(r).unwrap().joins.len(), 1);
 
-        // A second reference reuses nothing (column already used): creates customers_id_2.
+        // A second reference reuses nothing (column already used): creates customer_id_2.
         let r2 = create_reference(&mut d, orders, customers, pg).unwrap();
         assert_eq!(d.reference(r2).unwrap().name, "fk_orders_customers_2");
-        assert_eq!(d.table(orders).unwrap().columns[2].name, "customers_id_2");
+        assert_eq!(d.table(orders).unwrap().columns[2].name, "customer_id_2");
     }
 
     #[test]
@@ -331,6 +343,30 @@ mod tests {
         let emp = table_with_pk(&mut d, "employee");
         create_reference(&mut d, emp, emp, pg).unwrap();
         assert_eq!(d.table(emp).unwrap().columns[1].name, "employee_id");
+    }
+
+    #[test]
+    fn reuses_plural_column_name() {
+        let pg = dialect::get("postgresql");
+        let mut d = Diagram::default();
+        let rigs = table_with_pk(&mut d, "rigs");
+        let wells = table_with_pk(&mut d, "wells");
+        d.table_mut(wells).unwrap().columns.push(Column::new("rigs_id", DataType::simple("bigint")));
+        create_reference(&mut d, wells, rigs, pg).unwrap();
+        assert_eq!(d.table(wells).unwrap().columns.len(), 2);
+    }
+
+    #[test]
+    fn removing_last_fk_column_deletes_reference() {
+        let pg = dialect::get("postgresql");
+        let mut d = Diagram::default();
+        let rigs = table_with_pk(&mut d, "rigs");
+        let wells = table_with_pk(&mut d, "wells");
+        let r = create_reference(&mut d, wells, rigs, pg).unwrap();
+        let fk = d.reference(r).unwrap().joins[0].child_column;
+        assert_eq!(d.table(wells).unwrap().column(fk).unwrap().name, "rig_id");
+        assert_eq!(remove_column(&mut d, wells, fk), vec![r]);
+        assert!(d.references.is_empty());
     }
 
     #[test]
