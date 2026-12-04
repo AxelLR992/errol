@@ -1,0 +1,947 @@
+{
+  "format_version": 1,
+  "name": "E-commerce",
+  "comment": "",
+  "dbms": "postgresql",
+  "tables": [
+    {
+      "id": "d6f64101-910a-48af-9ebf-35dd9b32f426",
+      "name": "customers",
+      "schema": "",
+      "comment": "Registered customers",
+      "position": {
+        "x": 40.0,
+        "y": 60.0
+      },
+      "color": [
+        74,
+        127,
+        193,
+        255
+      ],
+      "columns": [
+        {
+          "id": "54fcbcb4-2924-4c73-bb60-26eb32535c71",
+          "name": "id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": "always",
+          "comment": ""
+        },
+        {
+          "id": "94b1965c-45d7-4e26-a476-66696f60c9f9",
+          "name": "email",
+          "data_type": {
+            "name": "varchar",
+            "length": 255,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "1f152f3c-ba5a-418f-a771-430df79dfeaf",
+          "name": "full_name",
+          "data_type": {
+            "name": "varchar",
+            "length": 120,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "02336121-8859-4fa5-92a1-c20a442011cb",
+          "name": "created_at",
+          "data_type": {
+            "name": "timestamptz",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": "now()",
+          "identity": null,
+          "comment": ""
+        }
+      ],
+      "primary_key": {
+        "id": "24db7b85-1d03-4e7f-bd74-145183261c1b",
+        "name": "pk_customers",
+        "columns": [
+          "54fcbcb4-2924-4c73-bb60-26eb32535c71"
+        ]
+      },
+      "unique_keys": [
+        {
+          "id": "e0621812-b3ae-41ab-acaa-29a5a9d1c2c6",
+          "name": "ak_customers_email",
+          "columns": [
+            "94b1965c-45d7-4e26-a476-66696f60c9f9"
+          ]
+        }
+      ],
+      "indexes": [],
+      "checks": []
+    },
+    {
+      "id": "feda6675-28b7-48fa-9e9a-bbf463b7f418",
+      "name": "addresses",
+      "schema": "",
+      "comment": "",
+      "position": {
+        "x": 40.0,
+        "y": 300.0
+      },
+      "color": [
+        74,
+        127,
+        193,
+        255
+      ],
+      "columns": [
+        {
+          "id": "a168c321-9751-4856-b218-a5dbbc55201d",
+          "name": "id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": "always",
+          "comment": ""
+        },
+        {
+          "id": "6e376132-6522-4497-978f-74bccf17ea30",
+          "name": "street",
+          "data_type": {
+            "name": "varchar",
+            "length": 200,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "147c293f-6d6f-4543-91f2-4dbcb5354c75",
+          "name": "city",
+          "data_type": {
+            "name": "varchar",
+            "length": 100,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "f6267db3-e5ee-4762-8113-199959906786",
+          "name": "country_code",
+          "data_type": {
+            "name": "char",
+            "length": 2,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "af01019a-454d-4f95-a48a-72d7cf28be80",
+          "name": "customer_id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        }
+      ],
+      "primary_key": {
+        "id": "ff76abc7-ef36-421e-98be-6d06bb1cac0b",
+        "name": "pk_addresses",
+        "columns": [
+          "a168c321-9751-4856-b218-a5dbbc55201d"
+        ]
+      },
+      "unique_keys": [],
+      "indexes": [],
+      "checks": []
+    },
+    {
+      "id": "c61de264-87e8-4063-a80a-13f229f043a9",
+      "name": "orders",
+      "schema": "sales",
+      "comment": "",
+      "position": {
+        "x": 420.0,
+        "y": 60.0
+      },
+      "color": [
+        208,
+        138,
+        46,
+        255
+      ],
+      "columns": [
+        {
+          "id": "af26bce0-0cb3-415f-ab8d-0edb7e6ada8b",
+          "name": "id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": "always",
+          "comment": ""
+        },
+        {
+          "id": "78427d44-0293-44e7-b317-a80b0e28af21",
+          "name": "status",
+          "data_type": {
+            "name": "order_status",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "d91b15ee-c50a-4430-9b82-c53a02dcfcea",
+          "name": "placed_at",
+          "data_type": {
+            "name": "timestamptz",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "0afd9d36-79ea-432b-b2ce-f9d2e161788f",
+          "name": "total",
+          "data_type": {
+            "name": "numeric",
+            "length": 12,
+            "scale": 2,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "99e26bff-c699-4971-afe2-6123098c1cbb",
+          "name": "customer_id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "8d845b98-f087-4e46-9dff-7b47120acfa4",
+          "name": "address_id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": false,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        }
+      ],
+      "primary_key": {
+        "id": "fd693a35-81c2-4251-a9f8-9b9de61360ad",
+        "name": "pk_orders",
+        "columns": [
+          "af26bce0-0cb3-415f-ab8d-0edb7e6ada8b"
+        ]
+      },
+      "unique_keys": [],
+      "indexes": [
+        {
+          "id": "2f21bdd9-143e-43bb-a5db-3b4bd4289c26",
+          "name": "ix_orders_status_placed",
+          "unique": false,
+          "method": "",
+          "columns": [
+            {
+              "column": "78427d44-0293-44e7-b317-a80b0e28af21",
+              "expression": null,
+              "descending": false
+            },
+            {
+              "column": "d91b15ee-c50a-4430-9b82-c53a02dcfcea",
+              "expression": null,
+              "descending": true
+            }
+          ],
+          "predicate": null,
+          "include": []
+        }
+      ],
+      "checks": [
+        {
+          "id": "0d3a460c-1149-495e-a497-c40c6c98dada",
+          "name": "ck_orders_total",
+          "expression": "total >= 0"
+        }
+      ]
+    },
+    {
+      "id": "3fbdf56d-d0a8-4c95-8dc3-7dc711ee3eab",
+      "name": "products",
+      "schema": "catalog",
+      "comment": "",
+      "position": {
+        "x": 820.0,
+        "y": 60.0
+      },
+      "color": [
+        61,
+        154,
+        106,
+        255
+      ],
+      "columns": [
+        {
+          "id": "fb14e8c8-99d9-4d88-9fcd-8ad5c9439757",
+          "name": "id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": "always",
+          "comment": ""
+        },
+        {
+          "id": "2b4a0eeb-8e9b-416a-bd0f-83cd1b8b661e",
+          "name": "sku",
+          "data_type": {
+            "name": "varchar",
+            "length": 40,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "e8a847d3-1a3b-4ac6-80ee-ec3e4483e020",
+          "name": "name",
+          "data_type": {
+            "name": "varchar",
+            "length": 200,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "6bbc73d0-6c25-4b60-8c11-287636c3f07e",
+          "name": "price",
+          "data_type": {
+            "name": "numeric",
+            "length": 10,
+            "scale": 2,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "debeef77-9ab2-49c0-8ad7-32fd2b5ad39f",
+          "name": "tags",
+          "data_type": {
+            "name": "text",
+            "length": null,
+            "scale": null,
+            "array": true
+          },
+          "mandatory": false,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "38d30392-16a6-4490-bf3d-4b3daa590fe3",
+          "name": "attributes",
+          "data_type": {
+            "name": "jsonb",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": false,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        }
+      ],
+      "primary_key": {
+        "id": "7c1fff13-64b5-4b13-bb77-2b841289b6e5",
+        "name": "pk_products",
+        "columns": [
+          "fb14e8c8-99d9-4d88-9fcd-8ad5c9439757"
+        ]
+      },
+      "unique_keys": [
+        {
+          "id": "a04bf7cd-510f-4cf9-a684-90d5890ae451",
+          "name": "ak_products_sku",
+          "columns": [
+            "2b4a0eeb-8e9b-416a-bd0f-83cd1b8b661e"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "id": "58ad43c1-e65b-4a70-ada1-28312ede03b8",
+          "name": "ix_products_tags",
+          "unique": false,
+          "method": "gin",
+          "columns": [
+            {
+              "column": "debeef77-9ab2-49c0-8ad7-32fd2b5ad39f",
+              "expression": null,
+              "descending": false
+            }
+          ],
+          "predicate": null,
+          "include": []
+        },
+        {
+          "id": "68c77114-d7ae-44a4-a436-2f6fa621b6e9",
+          "name": "ix_products_lower_name",
+          "unique": false,
+          "method": "",
+          "columns": [
+            {
+              "column": null,
+              "expression": "lower(name)",
+              "descending": false
+            }
+          ],
+          "predicate": null,
+          "include": []
+        }
+      ],
+      "checks": []
+    },
+    {
+      "id": "3e9284c6-a393-4483-aa84-953bc1bc2ee0",
+      "name": "order_items",
+      "schema": "sales",
+      "comment": "",
+      "position": {
+        "x": 620.0,
+        "y": 340.0
+      },
+      "color": [
+        208,
+        138,
+        46,
+        255
+      ],
+      "columns": [
+        {
+          "id": "7e5f93de-0fa3-40b6-9103-02e8f07d839f",
+          "name": "order_id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "8218175a-1ac6-428f-8945-b2f7da4b594f",
+          "name": "product_id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "226bb956-6a10-42c1-8480-5262a9061f1b",
+          "name": "quantity",
+          "data_type": {
+            "name": "integer",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "6e64c580-d281-4914-8972-460db29d1e30",
+          "name": "unit_price",
+          "data_type": {
+            "name": "numeric",
+            "length": 10,
+            "scale": 2,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        }
+      ],
+      "primary_key": {
+        "id": "235f3332-7f72-4559-8a50-8abf12e13adf",
+        "name": "pk_order_items",
+        "columns": [
+          "7e5f93de-0fa3-40b6-9103-02e8f07d839f",
+          "8218175a-1ac6-428f-8945-b2f7da4b594f"
+        ]
+      },
+      "unique_keys": [],
+      "indexes": [],
+      "checks": [
+        {
+          "id": "1fc04b64-372d-4b93-b301-ea7c7c44cc3d",
+          "name": "ck_items_qty",
+          "expression": "quantity > 0"
+        }
+      ]
+    },
+    {
+      "id": "3d737a11-afe1-4011-b3e5-814b1ab0c80e",
+      "name": "customer_profiles",
+      "schema": "",
+      "comment": "",
+      "position": {
+        "x": -300.0,
+        "y": 60.0
+      },
+      "color": [
+        138,
+        92,
+        184,
+        255
+      ],
+      "columns": [
+        {
+          "id": "08eda98f-957a-41e8-89a6-ef116f131ce0",
+          "name": "customer_id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "3cb97d16-447e-4717-854e-8125a1d94b4b",
+          "name": "bio",
+          "data_type": {
+            "name": "text",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": false,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "7e343177-8038-4c84-ac0d-45b8d082fc90",
+          "name": "avatar",
+          "data_type": {
+            "name": "bytea",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": false,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        }
+      ],
+      "primary_key": {
+        "id": "b568e237-7c6c-4bd5-8c78-d96db6b22a57",
+        "name": "pk_customer_profiles",
+        "columns": [
+          "08eda98f-957a-41e8-89a6-ef116f131ce0"
+        ]
+      },
+      "unique_keys": [],
+      "indexes": [],
+      "checks": []
+    },
+    {
+      "id": "42fd37b3-5182-4c26-818e-7ca3967a7621",
+      "name": "employees",
+      "schema": "",
+      "comment": "",
+      "position": {
+        "x": 1000.0,
+        "y": 380.0
+      },
+      "color": [
+        122,
+        122,
+        122,
+        255
+      ],
+      "columns": [
+        {
+          "id": "e266a3c9-4d30-443f-b55f-032cf7493733",
+          "name": "id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": "always",
+          "comment": ""
+        },
+        {
+          "id": "64443eda-1923-4360-89b0-d222e9bb6658",
+          "name": "name",
+          "data_type": {
+            "name": "varchar",
+            "length": 120,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": true,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        },
+        {
+          "id": "ca26ab51-1224-496d-a178-37d07808785e",
+          "name": "manager_id",
+          "data_type": {
+            "name": "bigint",
+            "length": null,
+            "scale": null,
+            "array": false
+          },
+          "mandatory": false,
+          "default": null,
+          "identity": null,
+          "comment": ""
+        }
+      ],
+      "primary_key": {
+        "id": "58656c73-4644-4e40-a396-8fe2ee119bd8",
+        "name": "pk_employees",
+        "columns": [
+          "e266a3c9-4d30-443f-b55f-032cf7493733"
+        ]
+      },
+      "unique_keys": [],
+      "indexes": [],
+      "checks": []
+    }
+  ],
+  "references": [
+    {
+      "id": "936b3548-3ea8-4f2d-b135-7960011e20ce",
+      "name": "fk_addresses_customers",
+      "comment": "",
+      "parent": "d6f64101-910a-48af-9ebf-35dd9b32f426",
+      "child": "feda6675-28b7-48fa-9e9a-bbf463b7f418",
+      "joins": [
+        {
+          "parent_column": "54fcbcb4-2924-4c73-bb60-26eb32535c71",
+          "child_column": "af01019a-454d-4f95-a48a-72d7cf28be80"
+        }
+      ],
+      "on_delete": "cascade",
+      "on_update": "no_action",
+      "deferrable": false,
+      "waypoints": []
+    },
+    {
+      "id": "554b21d8-6744-43e4-9534-71b1032cb6f1",
+      "name": "fk_orders_customers",
+      "comment": "",
+      "parent": "d6f64101-910a-48af-9ebf-35dd9b32f426",
+      "child": "c61de264-87e8-4063-a80a-13f229f043a9",
+      "joins": [
+        {
+          "parent_column": "54fcbcb4-2924-4c73-bb60-26eb32535c71",
+          "child_column": "99e26bff-c699-4971-afe2-6123098c1cbb"
+        }
+      ],
+      "on_delete": "no_action",
+      "on_update": "no_action",
+      "deferrable": false,
+      "waypoints": []
+    },
+    {
+      "id": "57dcbfda-5ddd-4483-b7f0-4b65abb77966",
+      "name": "fk_orders_addresses",
+      "comment": "",
+      "parent": "feda6675-28b7-48fa-9e9a-bbf463b7f418",
+      "child": "c61de264-87e8-4063-a80a-13f229f043a9",
+      "joins": [
+        {
+          "parent_column": "a168c321-9751-4856-b218-a5dbbc55201d",
+          "child_column": "8d845b98-f087-4e46-9dff-7b47120acfa4"
+        }
+      ],
+      "on_delete": "set_null",
+      "on_update": "no_action",
+      "deferrable": false,
+      "waypoints": []
+    },
+    {
+      "id": "36374695-8578-4112-a839-b1041c51db89",
+      "name": "fk_order_items_orders",
+      "comment": "",
+      "parent": "c61de264-87e8-4063-a80a-13f229f043a9",
+      "child": "3e9284c6-a393-4483-aa84-953bc1bc2ee0",
+      "joins": [
+        {
+          "parent_column": "af26bce0-0cb3-415f-ab8d-0edb7e6ada8b",
+          "child_column": "7e5f93de-0fa3-40b6-9103-02e8f07d839f"
+        }
+      ],
+      "on_delete": "cascade",
+      "on_update": "no_action",
+      "deferrable": false,
+      "waypoints": []
+    },
+    {
+      "id": "956d1dc7-388b-49e2-bf6c-8366815fa2e8",
+      "name": "fk_order_items_products",
+      "comment": "",
+      "parent": "3fbdf56d-d0a8-4c95-8dc3-7dc711ee3eab",
+      "child": "3e9284c6-a393-4483-aa84-953bc1bc2ee0",
+      "joins": [
+        {
+          "parent_column": "fb14e8c8-99d9-4d88-9fcd-8ad5c9439757",
+          "child_column": "8218175a-1ac6-428f-8945-b2f7da4b594f"
+        }
+      ],
+      "on_delete": "no_action",
+      "on_update": "no_action",
+      "deferrable": false,
+      "waypoints": []
+    },
+    {
+      "id": "82f63b8a-fa5b-428b-a78a-18d0f13e877d",
+      "name": "fk_customer_profiles_customers",
+      "comment": "",
+      "parent": "d6f64101-910a-48af-9ebf-35dd9b32f426",
+      "child": "3d737a11-afe1-4011-b3e5-814b1ab0c80e",
+      "joins": [
+        {
+          "parent_column": "54fcbcb4-2924-4c73-bb60-26eb32535c71",
+          "child_column": "08eda98f-957a-41e8-89a6-ef116f131ce0"
+        }
+      ],
+      "on_delete": "no_action",
+      "on_update": "no_action",
+      "deferrable": false,
+      "waypoints": []
+    },
+    {
+      "id": "437c0c43-772d-41dd-b916-c65c7dcb6662",
+      "name": "fk_employees_employees",
+      "comment": "",
+      "parent": "42fd37b3-5182-4c26-818e-7ca3967a7621",
+      "child": "42fd37b3-5182-4c26-818e-7ca3967a7621",
+      "joins": [
+        {
+          "parent_column": "e266a3c9-4d30-443f-b55f-032cf7493733",
+          "child_column": "ca26ab51-1224-496d-a178-37d07808785e"
+        }
+      ],
+      "on_delete": "no_action",
+      "on_update": "no_action",
+      "deferrable": false,
+      "waypoints": []
+    }
+  ],
+  "shapes": [
+    {
+      "id": "295620eb-a77f-4a38-99fc-b0758d31aeb1",
+      "kind": "note",
+      "rect": {
+        "x": 40.0,
+        "y": 520.0,
+        "w": 300.0,
+        "h": 70.0
+      },
+      "fill": [
+        255,
+        246,
+        200,
+        255
+      ],
+      "stroke": [
+        184,
+        162,
+        74,
+        255
+      ],
+      "stroke_width": 1.0,
+      "text": "order_status is an enum type:\nCREATE TYPE order_status AS ENUM\n  ('new','paid','shipped');",
+      "text_color": [
+        30,
+        30,
+        30,
+        255
+      ],
+      "font_size": 12.0
+    },
+    {
+      "id": "5d2edbc5-2d7a-4eac-a260-1b9ed1bb6c33",
+      "kind": "rounded_rectangle",
+      "rect": {
+        "x": 395.0,
+        "y": 20.0,
+        "w": 400.0,
+        "h": 420.0
+      },
+      "fill": [
+        251,
+        241,
+        228,
+        255
+      ],
+      "stroke": [
+        217,
+        184,
+        138,
+        255
+      ],
+      "stroke_width": 1.0,
+      "text": "",
+      "text_color": [
+        30,
+        30,
+        30,
+        255
+      ],
+      "font_size": 12.0
+    },
+    {
+      "id": "4dcc73d2-b7c2-4026-9dcb-4134eddfdf2f",
+      "kind": "text",
+      "rect": {
+        "x": 400.0,
+        "y": 22.0,
+        "w": 120.0,
+        "h": 24.0
+      },
+      "fill": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stroke": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stroke_width": 1.0,
+      "text": "Sales",
+      "text_color": [
+        154,
+        106,
+        42,
+        255
+      ],
+      "font_size": 14.0
+    }
+  ],
+  "display": {
+    "show_data_types": true,
+    "show_key_flags": true,
+    "show_not_null": false,
+    "show_schema": true,
+    "show_reference_names": true,
+    "show_cardinality": true,
+    "orthogonal_references": true,
+    "show_grid": true,
+    "snap_to_grid": true,
+    "grid_size": 10.0
+  }
+}

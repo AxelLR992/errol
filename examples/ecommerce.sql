@@ -32,7 +32,7 @@ CREATE TABLE addresses (
     street varchar(200) NOT NULL,
     city varchar(100) NOT NULL,
     country_code char(2) NOT NULL,
-    customers_id bigint NOT NULL,
+    customer_id bigint NOT NULL,
     CONSTRAINT pk_addresses PRIMARY KEY (id)
 );
 
@@ -42,8 +42,8 @@ CREATE TABLE sales.orders (
     status order_status NOT NULL,
     placed_at timestamptz NOT NULL,
     total numeric(12,2) NOT NULL,
-    customers_id bigint NOT NULL,
-    addresses_id bigint,
+    customer_id bigint NOT NULL,
+    address_id bigint,
     CONSTRAINT pk_orders PRIMARY KEY (id),
     CONSTRAINT ck_orders_total CHECK (total >= 0)
 );
@@ -67,20 +67,20 @@ CREATE INDEX ix_products_lower_name ON catalog.products ((lower(name)));
 
 -- Table: sales.order_items
 CREATE TABLE sales.order_items (
-    orders_id bigint NOT NULL,
-    products_id bigint NOT NULL,
+    order_id bigint NOT NULL,
+    product_id bigint NOT NULL,
     quantity integer NOT NULL,
     unit_price numeric(10,2) NOT NULL,
-    CONSTRAINT pk_order_items PRIMARY KEY (orders_id, products_id),
+    CONSTRAINT pk_order_items PRIMARY KEY (order_id, product_id),
     CONSTRAINT ck_items_qty CHECK (quantity > 0)
 );
 
 -- Table: customer_profiles
 CREATE TABLE customer_profiles (
-    customers_id bigint NOT NULL,
+    customer_id bigint NOT NULL,
     bio text,
     avatar bytea,
-    CONSTRAINT pk_customer_profiles PRIMARY KEY (customers_id)
+    CONSTRAINT pk_customer_profiles PRIMARY KEY (customer_id)
 );
 
 -- Table: employees
@@ -92,25 +92,25 @@ CREATE TABLE employees (
 );
 
 -- Foreign keys
-ALTER TABLE addresses ADD CONSTRAINT fk_addresses_customers FOREIGN KEY (customers_id)
+ALTER TABLE addresses ADD CONSTRAINT fk_addresses_customers FOREIGN KEY (customer_id)
     REFERENCES customers (id)
     ON DELETE CASCADE;
 
-ALTER TABLE sales.orders ADD CONSTRAINT fk_orders_customers FOREIGN KEY (customers_id)
+ALTER TABLE sales.orders ADD CONSTRAINT fk_orders_customers FOREIGN KEY (customer_id)
     REFERENCES customers (id);
 
-ALTER TABLE sales.orders ADD CONSTRAINT fk_orders_addresses FOREIGN KEY (addresses_id)
+ALTER TABLE sales.orders ADD CONSTRAINT fk_orders_addresses FOREIGN KEY (address_id)
     REFERENCES addresses (id)
     ON DELETE SET NULL;
 
-ALTER TABLE sales.order_items ADD CONSTRAINT fk_order_items_orders FOREIGN KEY (orders_id)
+ALTER TABLE sales.order_items ADD CONSTRAINT fk_order_items_orders FOREIGN KEY (order_id)
     REFERENCES sales.orders (id)
     ON DELETE CASCADE;
 
-ALTER TABLE sales.order_items ADD CONSTRAINT fk_order_items_products FOREIGN KEY (products_id)
+ALTER TABLE sales.order_items ADD CONSTRAINT fk_order_items_products FOREIGN KEY (product_id)
     REFERENCES catalog.products (id);
 
-ALTER TABLE customer_profiles ADD CONSTRAINT fk_customer_profiles_customers FOREIGN KEY (customers_id)
+ALTER TABLE customer_profiles ADD CONSTRAINT fk_customer_profiles_customers FOREIGN KEY (customer_id)
     REFERENCES customers (id);
 
 ALTER TABLE employees ADD CONSTRAINT fk_employees_employees FOREIGN KEY (manager_id)
