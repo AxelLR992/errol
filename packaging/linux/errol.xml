@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-errol+json">
+    <comment>Errol diagram</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="errol"/>
+    <glob pattern="*.errol.json"/>
+  </mime-type>
+</mime-info>

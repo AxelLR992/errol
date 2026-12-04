@@ -6,6 +6,21 @@ historical society in *Fields of Mistria*.
 
 ![Example](examples/ecommerce.png)
 
+## Install
+
+Download the latest build from the [Releases](../../releases) page.
+
+* **Windows:** `Errol-X.Y.Z-setup.exe` installs for all users (needs administrator rights),
+  or unzip `errol-X.Y.Z-windows-x64.zip` and run `errol.exe`. The installers are not
+  signed yet, so SmartScreen shows "Windows protected your PC": choose *More info* ▸
+  *Run anyway*. The installer also adds Errol to the *Open with* list for `.json` files.
+* **Linux:** `Errol-X.Y.Z-x86_64.AppImage` (make it executable and run it),
+  `errol_X.Y.Z_amd64.deb` (`sudo apt install ./errol_X.Y.Z_amd64.deb`), or the
+  `errol-X.Y.Z-linux-x64.tar.gz` archive.
+
+Check downloads against `SHA256SUMS`. Installers are built by the
+[release workflow](.github/workflows/release.yml); the packaging files live in `packaging/`.
+
 ## Run
 
 ```sh

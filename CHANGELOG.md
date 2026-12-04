@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Installers: a Windows setup program (all users) and portable zip, and a Linux AppImage,
+  `.deb` and tarball, built by GitHub Actions when a version tag is pushed.
+- Application icon, shown in the window, the Windows executable and Linux menus.
 - Desktop editor for physical data model diagrams, in the style of PowerDesigner's PDM
   diagrams, written in Rust with `egui`.
 - Tables with columns (data type, length/precision, scale, arrays, NOT NULL, default,

@@ -3,6 +3,8 @@ name = "errol"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+description = "Desktop editor for physical data model diagrams"
+build = "build.rs"
 
 [[bin]]
 name = "errol"
@@ -16,3 +18,23 @@ uuid.workspace = true
 eframe = "0.38"
 egui = "0.38"
 rfd = "0.18"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[package.metadata.deb]
+name = "errol"
+maintainer = "Errol maintainers <noreply@errol.invalid>"
+section = "database"
+priority = "optional"
+depends = "$auto"
+extended-description = "Errol is a mouse-first editor for physical data model diagrams (PostgreSQL), in the style of PowerDesigner's PDM diagrams. It exports SVG, PNG and SQL."
+assets = [
+    ["target/release/errol", "usr/bin/", "755"],
+    ["../../packaging/linux/errol.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/linux/errol.xml", "usr/share/mime/packages/", "644"],
+    ["../../packaging/linux/errol.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["../../assets/errol.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["../../assets/errol.png", "usr/share/icons/hicolor/256x256/apps/", "644"],
+    ["../../README.md", "usr/share/doc/errol/", "644"],
+]
