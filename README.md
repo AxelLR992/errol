@@ -37,8 +37,8 @@ cargo test --workspace
 * **Check model** (F4): duplicate names, missing PK, FK type mismatches, FKs to non-unique
   columns, Postgres identifier length, reserved words, identity/precision rules and more.
   Click a result to jump to the object.
-* Property sheets with OK / Cancel / Apply and a SQL **Preview** tab, undo/redo, copy/paste
-  (also between windows), duplicate, align, z-order, browser panel, grid with snapping,
+* Property sheets that edit live, with OK and Cancel (Cancel reverts only what that sheet
+  changed) and a SQL **Preview** tab, undo/redo, copy/paste (also between windows), duplicate, align, z-order, browser panel, grid with snapping,
   zoom/pan, and orthogonal or straight reference lines.
 
 ### Mouse and keyboard

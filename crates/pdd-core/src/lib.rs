@@ -9,6 +9,7 @@ pub mod io;
 pub mod model;
 pub mod naming;
 pub mod ops;
+pub mod revert;
 pub mod route;
 pub mod scene;
 

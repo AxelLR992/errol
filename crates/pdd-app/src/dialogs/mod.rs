@@ -8,6 +8,7 @@ mod table;
 
 use egui::{Context, Id as EId, Ui};
 use pdd_core::dialect::{Dialect, TypeCategory, TypeParams};
+use pdd_core::revert::Revert;
 use pdd_core::{DataType, Diagram, Id, ObjectKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,11 +36,12 @@ pub enum SheetKind {
     Diagram,
 }
 
-/// An open property sheet. Like in PowerDesigner, edits apply immediately;
-/// Cancel restores the diagram as it was when the sheet was opened.
+/// An open property sheet. Edits apply immediately (the diagram updates while
+/// typing); OK closes the sheet and Cancel reverts exactly the changes made in
+/// it, leaving changes made elsewhere in the meantime untouched.
 pub struct Sheet {
     pub kind: SheetKind,
-    original: Diagram,
+    changes: Revert,
 }
 
 impl Sheet {
@@ -52,7 +54,7 @@ impl Sheet {
                 ObjectKind::Shape => SheetKind::Shape(id),
             },
         };
-        Some(Sheet { kind, original: d.clone() })
+        Some(Sheet { kind, changes: Revert::default() })
     }
 }
 
@@ -76,6 +78,8 @@ pub fn show_sheet(ctx: &Context, sheet: &mut Sheet, d: &mut Diagram) -> bool {
     };
     let mut open = true;
     let mut close = false;
+    let mut cancel = false;
+    let before = d.clone();
     let (w, h) = match sheet.kind {
         SheetKind::Table(..) => (860.0, 480.0),
         SheetKind::Reference(..) => (560.0, 380.0),
@@ -93,12 +97,8 @@ pub fn show_sheet(ctx: &Context, sheet: &mut Sheet, d: &mut Diagram) -> bool {
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button("Cancel").on_hover_text("Discard the changes made in this sheet").clicked() {
-                            *d = sheet.original.clone();
-                            close = true;
-                        }
-                        if ui.button("Apply").clicked() {
-                            sheet.original = d.clone();
+                        if ui.button("Cancel").on_hover_text("Discard the changes made in this window").clicked() {
+                            cancel = true;
                         }
                         if ui.button("   OK   ").clicked() {
                             close = true;
@@ -113,6 +113,12 @@ pub fn show_sheet(ctx: &Context, sheet: &mut Sheet, d: &mut Diagram) -> bool {
                 SheetKind::Diagram => diagram::show(ui, d),
             });
         });
+    // Remember what this sheet changed during this frame.
+    sheet.changes.record(&before, d);
+    if cancel {
+        std::mem::take(&mut sheet.changes).apply(d);
+        return false;
+    }
     open && !close
 }
 
