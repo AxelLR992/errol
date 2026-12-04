@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Errol
+GenericName=Data model editor
+Comment=Edit physical data model diagrams
+Exec=errol %f
+Icon=errol
+Terminal=false
+Categories=Development;Database;
+MimeType=application/x-errol+json;
+StartupWMClass=errol
+Keywords=database;diagram;PostgreSQL;schema;ER;

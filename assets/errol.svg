@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Errol</title>
+  <!-- background: the gentleman's green jacket -->
+  <defs><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <rect width="512" height="512" rx="112" fill="#46592c"/>
+  <rect x="0" y="352" width="512" height="160" fill="#3b4c24" clip-path="url(#r)"/>
+  <!-- bow tie, a nod to the gentleman -->
+  <g transform="translate(256 424)">
+    <path d="M0 0 L-62 -30 Q-72 0 -62 30 Z" fill="#e8923a"/>
+    <path d="M0 0 L62 -30 Q72 0 62 30 Z" fill="#e8923a"/>
+    <rect x="-15" y="-18" width="30" height="36" rx="9" fill="#bf6a1c"/>
+  </g>
+  <!-- flat cap: visor first, so the crown overlaps it -->
+  <path d="M58 318 Q150 288 262 296 L262 350 Q120 356 70 338 Q54 330 58 318 Z" fill="#4a2b14"/>
+  <!-- crown -->
+  <path d="M84 322 C76 224 156 150 270 148 C382 146 452 224 440 322 C440 346 400 352 262 352 C124 352 84 346 84 322 Z" fill="#8a5632"/>
+  <!-- band -->
+  <path d="M86 318 C140 340 380 340 438 318 L440 330 C440 348 400 354 262 354 C124 354 84 348 84 330 Z" fill="#5e371a"/>
+  <!-- seams -->
+  <g fill="none" stroke="#5e371a" stroke-width="7" stroke-linecap="round">
+    <path d="M268 150 C236 206 208 262 196 330"/>
+    <path d="M268 150 C300 206 332 262 344 330"/>
+  </g>
+  <!-- highlight -->
+  <path d="M120 272 C130 214 180 174 236 164" fill="none" stroke="#b27a4c" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+  <!-- button -->
+  <circle cx="268" cy="150" r="15" fill="#5e371a"/>
+  <circle cx="264" cy="146" r="4.5" fill="#b27a4c"/>
+</svg>

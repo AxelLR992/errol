@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>errol</id>
+  <name>Errol</name>
+  <summary>Editor for physical data model diagrams</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Errol is a mouse-first editor for physical data model diagrams, in the style of PowerDesigner's PDM diagrams. A reference is exactly one foreign key. It generates PostgreSQL DDL and exports SVG and PNG.</p>
+  </description>
+  <launchable type="desktop-id">errol.desktop</launchable>
+  <provides><binary>errol</binary></provides>
+  <categories><category>Development</category></categories>
+  <content_rating type="oars-1.1"/>
+</component>
