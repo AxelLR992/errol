@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
 ### Added
 
 - Installers: a Windows setup program (all users) and portable zip, and a Linux AppImage,
@@ -49,3 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The project is named Errol. Diagram files use the `.errol.json` extension; files saved
   with the earlier `.pdd.json` extension still open. The recent-files list moved from the
   `pdd` to the `errol` settings folder and is carried over automatically.
+
+[Unreleased]: https://github.com/AxelLR992/errol/compare/v0.1.0...develop
+[0.1.0]: https://github.com/AxelLR992/errol/releases/tag/v0.1.0
