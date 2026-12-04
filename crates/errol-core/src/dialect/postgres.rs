@@ -392,21 +392,31 @@ impl Dialect for PostgreSql {
         let _ = writeln!(out, "-- ============================================================");
         let _ = writeln!(out, "-- Diagram : {}", d.name.replace('\n', " "));
         let _ = writeln!(out, "-- DBMS    : {}", self.name());
+        let tables: Vec<&Table> = d.tables.iter().filter(|t| o.includes(t.id)).collect();
+        let references: Vec<&Reference> = d.references.iter().filter(|r| o.includes(r.id)).collect();
+        if o.scope.is_some() {
+            let plural = |n: usize, w: &str| format!("{n} {w}{}", if n == 1 { "" } else { "s" });
+            let _ = writeln!(
+                out,
+                "-- Scope   : selection ({}, {})",
+                plural(tables.len(), "table"),
+                plural(references.len(), "reference")
+            );
+        }
         let _ = writeln!(out, "-- ============================================================\n");
         if o.transaction {
             out.push_str("BEGIN;\n\n");
         }
 
-        if o.drop_tables && !d.tables.is_empty() {
-            for t in d.tables.iter().rev() {
+        if o.drop_tables && !tables.is_empty() {
+            for t in tables.iter().rev() {
                 let _ = writeln!(out, "DROP TABLE IF EXISTS {} CASCADE;", self.table_ident(t, o));
             }
             out.push('\n');
         }
 
         if o.create_schemas {
-            let mut schemas: Vec<&str> = d
-                .tables
+            let mut schemas: Vec<&str> = tables
                 .iter()
                 .map(|t| t.schema.trim())
                 .filter(|s| !s.is_empty() && *s != self.default_schema())
@@ -421,7 +431,7 @@ impl Dialect for PostgreSql {
             }
         }
 
-        for t in &d.tables {
+        for t in &tables {
             let _ = writeln!(out, "-- Table: {}", t.qualified_name());
             self.create_table(t, o, &mut out);
             out.push('\n');
@@ -436,9 +446,9 @@ impl Dialect for PostgreSql {
             }
         }
 
-        if o.foreign_keys && !d.references.is_empty() {
+        if o.foreign_keys && !references.is_empty() {
             let _ = writeln!(out, "-- Foreign keys");
-            for r in &d.references {
+            for r in &references {
                 self.foreign_key(d, r, o, &mut out);
                 out.push('\n');
             }

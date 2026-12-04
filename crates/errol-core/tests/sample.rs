@@ -213,3 +213,27 @@ fn sample_diagram_end_to_end() {
         std::fs::write(root.join("ecommerce.png"), export::png::to_png(&d, 2.0).unwrap()).unwrap();
     }
 }
+
+#[test]
+fn sql_for_a_selection() {
+    let d = sample();
+    let pg = dialect::get("postgresql");
+    let id_of_table = |n: &str| d.tables.iter().find(|t| t.name == n).unwrap().id;
+    let id_of_ref = |n: &str| d.references.iter().find(|r| r.name == n).unwrap().id;
+    // Two tables and the reference between them, plus a reference whose
+    // tables are not selected (an FK added to existing tables).
+    let scope = [id_of_table("orders"), id_of_table("order_items"), id_of_ref("fk_order_items_orders"), id_of_ref("fk_addresses_customers")];
+    let o = SqlOptions { drop_tables: true, scope: Some(scope.into_iter().collect()), ..Default::default() };
+    let sql = pg.generate_script(&d, &o);
+    assert!(sql.contains("-- Scope   : selection (2 tables, 2 references)"), "{sql}");
+    assert!(sql.contains("CREATE TABLE sales.orders"), "{sql}");
+    assert!(sql.contains("CREATE TABLE sales.order_items"), "{sql}");
+    assert!(sql.contains("DROP TABLE IF EXISTS sales.orders"), "{sql}");
+    assert!(!sql.contains("CREATE TABLE customers"), "{sql}");
+    assert!(!sql.contains("DROP TABLE IF EXISTS customers"), "{sql}");
+    assert!(!sql.contains("CREATE SCHEMA IF NOT EXISTS catalog"), "{sql}");
+    assert!(sql.contains("fk_order_items_orders FOREIGN KEY"), "{sql}");
+    assert!(sql.contains("fk_addresses_customers FOREIGN KEY"), "{sql}");
+    assert!(!sql.contains("fk_orders_customers"), "{sql}");
+    assert!(!sql.contains("fk_order_items_products"), "{sql}");
+}

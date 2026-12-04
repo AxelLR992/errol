@@ -101,6 +101,17 @@ pub struct SqlOptions {
     pub quote_all: bool,
     /// Wrap the script in a transaction.
     pub transaction: bool,
+    /// Generate only these tables and references (a selection); `None` = the
+    /// whole diagram. A selected reference is generated even when its tables
+    /// are not selected, so a foreign key can be added to existing tables.
+    pub scope: Option<std::collections::HashSet<crate::model::Id>>,
+}
+
+impl SqlOptions {
+    /// Whether the object with this id is part of the generated script.
+    pub fn includes(&self, id: crate::model::Id) -> bool {
+        self.scope.as_ref().is_none_or(|s| s.contains(&id))
+    }
 }
 
 impl Default for SqlOptions {
@@ -114,6 +125,7 @@ impl Default for SqlOptions {
             foreign_keys: true,
             quote_all: false,
             transaction: false,
+            scope: None,
         }
     }
 }

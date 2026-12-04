@@ -442,7 +442,7 @@ impl ErrolApp {
             self.save(false);
         }
         if sc(cmd, Key::G) {
-            self.sql_dialog.get_or_insert_with(SqlDialog::new);
+            self.open_sql_dialog(false);
         }
         if sc(Modifiers::NONE, Key::F4) {
             self.run_check();
@@ -651,7 +651,7 @@ impl ErrolApp {
             });
             ui.menu_button("Database", |ui| {
                 if ui.add(egui::Button::new("Generate database…").shortcut_text("Ctrl+G")).clicked() {
-                    self.sql_dialog.get_or_insert_with(SqlDialog::new);
+                    self.open_sql_dialog(false);
                 }
                 if ui.add(egui::Button::new("Check model").shortcut_text("F4")).clicked() {
                     self.run_check();
@@ -823,6 +823,13 @@ impl ErrolApp {
         });
     }
 
+    /// Opens (or updates) the Generate Database dialog. The current selection
+    /// is offered as a scope; `for_selection` makes it the starting choice.
+    fn open_sql_dialog(&mut self, for_selection: bool) {
+        let dlg = self.sql_dialog.get_or_insert_with(SqlDialog::new);
+        dlg.set_selection(&self.diagram, &self.selection, for_selection);
+    }
+
     fn modals(&mut self, ctx: &egui::Context) {
         if let Some(p) = self.confirm.clone() {
             let mut choice: Option<i32> = None;
@@ -989,6 +996,7 @@ impl eframe::App for ErrolApp {
                 CanvasAction::SendToBack => self.reorder(false),
                 CanvasAction::SetTableColor(c) => self.set_table_color(c),
                 CanvasAction::ResetRoutes => self.reset_routes(false),
+                CanvasAction::GenerateSqlForSelection => self.open_sql_dialog(true),
                 CanvasAction::Status(s) => self.status = s,
             }
         }

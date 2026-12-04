@@ -34,7 +34,8 @@ cargo test --workspace
 * **Shapes**: rectangle, rounded rectangle, ellipse, note and text, with colors. Shapes are
   decoration only and never appear in SQL.
 * **Export**: SVG, PNG (1×/2×/3×) and a SQL script (Database ▸ Generate database, Ctrl+G),
-  with DROP / IF NOT EXISTS / quoting / transaction options.
+  with DROP / IF NOT EXISTS / quoting / transaction options. To script only part of the
+  diagram, select tables and references, right-click and choose *Generate SQL…*.
 * **Check model** (F4): duplicate names, missing PK, FK type mismatches, FKs to non-unique
   columns, Postgres identifier length, reserved words, identity/precision rules and more.
   Click a result to jump to the object.

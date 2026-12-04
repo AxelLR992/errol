@@ -31,6 +31,8 @@ pub enum CanvasAction {
     SetTableColor(errol_core::Color),
     /// Return the selected references to automatic routing.
     ResetRoutes,
+    /// Open the SQL dialog for the selected tables and references.
+    GenerateSqlForSelection,
     Status(String),
 }
 
@@ -510,6 +512,13 @@ pub fn show(ui: &mut Ui, state: &mut CanvasState, mut cx: CanvasCtx<'_>) -> Vec<
                 }
                 if ui.button("Delete").clicked() {
                     actions.push(CanvasAction::Delete);
+                    ui.close();
+                }
+            }
+            if any_table || any_reference {
+                ui.separator();
+                if ui.button("Generate SQL…").on_hover_text("SQL script for the selected tables and references only").clicked() {
+                    actions.push(CanvasAction::GenerateSqlForSelection);
                     ui.close();
                 }
             }
