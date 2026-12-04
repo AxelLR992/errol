@@ -1,7 +1,7 @@
 //! Shape property sheet (decoration only, never part of the SQL).
 
 use egui::{ComboBox, DragValue, Grid, TextEdit, Ui};
-use pdd_core::{Diagram, Id, ShapeKind};
+use errol_core::{Diagram, Id, ShapeKind};
 
 use crate::util::color_edit;
 

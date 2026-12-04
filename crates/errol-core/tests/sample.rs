@@ -1,11 +1,11 @@
 //! End-to-end test: builds a realistic diagram through the public API, checks
-//! it, and runs every export. Run with `PDD_WRITE_EXAMPLE=1` to (re)write
-//! `examples/ecommerce.pdd.json`.
+//! it, and runs every export. Run with `ERROL_WRITE_EXAMPLE=1` to (re)write
+//! `examples/ecommerce.errol.json`.
 
-use pdd_core::check::{check_model, Severity};
-use pdd_core::dialect::{self, SqlOptions};
-use pdd_core::geom::{Point, Rect};
-use pdd_core::*;
+use errol_core::check::{check_model, Severity};
+use errol_core::dialect::{self, SqlOptions};
+use errol_core::geom::{Point, Rect};
+use errol_core::*;
 
 fn col(t: &mut Table, name: &str, dt: DataType, mandatory: bool) -> Id {
     let mut c = Column::new(name, dt);
@@ -205,9 +205,9 @@ fn sample_diagram_end_to_end() {
     let json = io::to_json(&d);
     assert_eq!(io::from_json(&json).unwrap(), d);
 
-    if std::env::var_os("PDD_WRITE_EXAMPLE").is_some() {
+    if std::env::var_os("ERROL_WRITE_EXAMPLE").is_some() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
-        std::fs::write(root.join("ecommerce.pdd.json"), json).unwrap();
+        std::fs::write(root.join("ecommerce.errol.json"), json).unwrap();
         std::fs::write(root.join("ecommerce.sql"), sql).unwrap();
         std::fs::write(root.join("ecommerce.svg"), svg).unwrap();
         std::fs::write(root.join("ecommerce.png"), export::png::to_png(&d, 2.0).unwrap()).unwrap();

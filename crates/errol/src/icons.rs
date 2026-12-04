@@ -1,7 +1,7 @@
 //! Toolbox: tools and their vector-painted icons.
 
 use egui::{pos2, vec2, Color32, Painter, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui};
-use pdd_core::ShapeKind;
+use errol_core::ShapeKind;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tool {
@@ -83,16 +83,16 @@ fn paint(p: &Painter, r: Rect, tool: Tool, c: Color32) {
             p.add(Shape::convex_polygon(vec![b, base + n * 3.5, base - n * 3.5], c, Stroke::NONE));
         }
         Tool::Shape(kind) => match kind {
-            pdd_core::ShapeKind::Rectangle => {
+            errol_core::ShapeKind::Rectangle => {
                 p.rect_stroke(r.shrink2(vec2(0.0, 2.0)), 0.0, s, StrokeKind::Middle);
             }
-            pdd_core::ShapeKind::RoundedRectangle => {
+            errol_core::ShapeKind::RoundedRectangle => {
                 p.rect_stroke(r.shrink2(vec2(0.0, 2.0)), 4.0, s, StrokeKind::Middle);
             }
-            pdd_core::ShapeKind::Ellipse => {
+            errol_core::ShapeKind::Ellipse => {
                 p.add(Shape::ellipse_stroke(r.center(), r.size() / 2.0 - vec2(0.0, 1.5), s));
             }
-            pdd_core::ShapeKind::Note => {
+            errol_core::ShapeKind::Note => {
                 let f = 5.0;
                 p.add(Shape::closed_line(
                     vec![
@@ -107,7 +107,7 @@ fn paint(p: &Painter, r: Rect, tool: Tool, c: Color32) {
                 p.line_segment([pos2(r.right() - f, r.top()), pos2(r.right() - f, r.top() + f)], s);
                 p.line_segment([pos2(r.right() - f, r.top() + f), pos2(r.right(), r.top() + f)], s);
             }
-            pdd_core::ShapeKind::Text => {
+            errol_core::ShapeKind::Text => {
                 p.text(r.center(), egui::Align2::CENTER_CENTER, "T", egui::FontId::proportional(15.0), c);
             }
         },

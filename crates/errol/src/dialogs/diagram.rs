@@ -1,7 +1,7 @@
 //! Diagram property sheet: name, DBMS and display preferences.
 
 use egui::{ComboBox, DragValue, Grid, TextEdit, Ui};
-use pdd_core::Diagram;
+use errol_core::Diagram;
 
 pub fn show(ui: &mut Ui, d: &mut Diagram) {
     Grid::new("diagram_props").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
@@ -9,9 +9,9 @@ pub fn show(ui: &mut Ui, d: &mut Diagram) {
         ui.add(TextEdit::singleline(&mut d.name).desired_width(280.0));
         ui.end_row();
         ui.label("DBMS:");
-        let current = pdd_core::dialect::get(&d.dbms).name();
+        let current = errol_core::dialect::get(&d.dbms).name();
         ComboBox::from_id_salt("dbms").selected_text(current).show_ui(ui, |ui| {
-            for dl in pdd_core::dialect::registry() {
+            for dl in errol_core::dialect::registry() {
                 ui.selectable_value(&mut d.dbms, dl.id().to_string(), dl.name());
             }
         });

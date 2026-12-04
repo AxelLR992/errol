@@ -7,9 +7,9 @@ pub mod sql;
 mod table;
 
 use egui::{Context, Id as EId, Ui};
-use pdd_core::dialect::{Dialect, TypeCategory, TypeParams};
-use pdd_core::revert::Revert;
-use pdd_core::{DataType, Diagram, Id, ObjectKind};
+use errol_core::dialect::{Dialect, TypeCategory, TypeParams};
+use errol_core::revert::Revert;
+use errol_core::{DataType, Diagram, Id, ObjectKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TableTab {
@@ -60,7 +60,7 @@ impl Sheet {
 
 /// Shows the sheet; returns false when it was closed.
 pub fn show_sheet(ctx: &Context, sheet: &mut Sheet, d: &mut Diagram) -> bool {
-    let dialect = pdd_core::dialect::get(&d.dbms);
+    let dialect = errol_core::dialect::get(&d.dbms);
     let (title, id) = match sheet.kind {
         SheetKind::Table(id, _) => match d.table(id) {
             Some(t) => (format!("Table Properties - {}", t.name), id.to_string()),

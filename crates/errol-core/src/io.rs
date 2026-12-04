@@ -1,10 +1,10 @@
-//! Loading and saving diagrams (`*.pdd.json`).
+//! Loading and saving diagrams (`*.errol.json`).
 
 use std::path::Path;
 
 use crate::model::{Diagram, FORMAT_VERSION};
 
-pub const FILE_EXTENSION: &str = "pdd.json";
+pub const FILE_EXTENSION: &str = "errol.json";
 
 pub fn to_json(d: &Diagram) -> String {
     serde_json::to_string_pretty(d).expect("diagram serialisation cannot fail")

@@ -1,8 +1,8 @@
 //! Table property sheet: General / Columns / Keys / Indexes / Preview.
 
 use egui::{Grid, ScrollArea, TextEdit, Ui};
-use pdd_core::dialect::{Dialect, SqlOptions};
-use pdd_core::{ops, CheckConstraint, Column, Diagram, Id, Identity, Index, IndexColumn, Key};
+use errol_core::dialect::{Dialect, SqlOptions};
+use errol_core::{ops, CheckConstraint, Column, Diagram, Id, Identity, Index, IndexColumn, Key};
 
 use super::{sql_preview, tabs, type_param_flags, type_picker, TableTab};
 use crate::util::{color_edit, opt_text, opt_u32, palette, sized_text};
@@ -327,7 +327,7 @@ fn keys(ui: &mut Ui, d: &mut Diagram, id: Id) {
             ui.heading("Check constraints");
             if ui.button("➕ Add check").clicked() {
                 let name = ops::unique_name(&format!("ck_{tname}"), |n| t.checks.iter().any(|k| k.name == n));
-                t.checks.push(CheckConstraint { id: pdd_core::new_id(), name, expression: String::new() });
+                t.checks.push(CheckConstraint { id: errol_core::new_id(), name, expression: String::new() });
             }
         });
         let mut remove = None;

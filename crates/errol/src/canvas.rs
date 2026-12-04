@@ -3,9 +3,9 @@
 use std::collections::HashSet;
 
 use egui::{pos2, vec2, Align2, Color32, CursorIcon, FontId, PointerButton, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Ui, Vec2};
-use pdd_core::geom::{self, Point, Rect as DRect};
-use pdd_core::scene::{self, Align, Layout, Prim};
-use pdd_core::{ops, route, Diagram, Id, Shape as DShape, ShapeKind};
+use errol_core::geom::{self, Point, Rect as DRect};
+use errol_core::scene::{self, Align, Layout, Prim};
+use errol_core::{ops, route, Diagram, Id, Shape as DShape, ShapeKind};
 
 use crate::icons::Tool;
 use crate::util::c32;
@@ -28,7 +28,7 @@ pub enum CanvasAction {
     Paste,
     BringToFront,
     SendToBack,
-    SetTableColor(pdd_core::Color),
+    SetTableColor(errol_core::Color),
     /// Return the selected references to automatic routing.
     ResetRoutes,
     Status(String),
@@ -147,7 +147,7 @@ pub struct CanvasCtx<'a> {
     pub layout: &'a Layout,
     pub selection: &'a mut HashSet<Id>,
     pub tool: &'a mut Tool,
-    pub dialect: &'static dyn pdd_core::Dialect,
+    pub dialect: &'static dyn errol_core::Dialect,
 }
 
 fn handle_points(r: &DRect) -> [Point; 8] {
@@ -295,7 +295,7 @@ pub fn show(ui: &mut Ui, state: &mut CanvasState, mut cx: CanvasCtx<'_>) -> Vec<
                     Tool::Pointer => pointer_press(state, &mut cx, hit, p, modifiers),
                     Tool::Table => {
                         let name = cx.diagram.unique_table_name("table");
-                        let t = pdd_core::Table::new(name.clone(), snap(p, cx.diagram));
+                        let t = errol_core::Table::new(name.clone(), snap(p, cx.diagram));
                         cx.selection.clear();
                         cx.selection.insert(t.id);
                         cx.diagram.tables.push(t);
@@ -822,7 +822,7 @@ fn paint_grid(painter: &egui::Painter, state: &CanvasState, grid: f32) {
     }
 }
 
-fn stroke_of(s: Option<(pdd_core::Color, f32)>, zoom: f32) -> Stroke {
+fn stroke_of(s: Option<(errol_core::Color, f32)>, zoom: f32) -> Stroke {
     s.map(|(c, w)| Stroke::new((w * zoom).max(0.5), c32(c))).unwrap_or(Stroke::NONE)
 }
 

@@ -1,7 +1,7 @@
 //! Small conversions and widgets shared by the app.
 
 use egui::{Color32, Ui};
-use pdd_core::Color;
+use errol_core::Color;
 
 pub fn c32(c: Color) -> Color32 {
     Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), c.a())
@@ -25,7 +25,7 @@ pub fn color_edit(ui: &mut Ui, color: &mut Color) -> egui::Response {
 /// Row of palette swatches; returns the clicked color.
 pub fn palette(ui: &mut Ui, current: Option<Color>) -> Option<Color> {
     let mut picked = None;
-    for &c in pdd_core::model::TABLE_PALETTE {
+    for &c in errol_core::model::TABLE_PALETTE {
         let (rect, resp) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::click());
         let selected = current == Some(c);
         ui.painter().rect_filled(rect.shrink(1.0), 3.0, c32(c));

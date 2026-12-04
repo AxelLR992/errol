@@ -1,8 +1,8 @@
 //! "Generate Database" dialog: script options, preview, copy and save.
 
 use egui::{Context, ScrollArea, TextEdit};
-use pdd_core::dialect::SqlOptions;
-use pdd_core::Diagram;
+use errol_core::dialect::SqlOptions;
+use errol_core::Diagram;
 
 pub struct SqlDialog {
     pub options: SqlOptions,
@@ -21,7 +21,7 @@ impl SqlDialog {
     }
 
     pub fn show(&mut self, ctx: &Context, d: &Diagram) -> SqlDialogResult {
-        let dialect = pdd_core::dialect::get(&d.dbms);
+        let dialect = errol_core::dialect::get(&d.dbms);
         let script = dialect.generate_script(d, &self.options);
         let mut open = true;
         let mut result = SqlDialogResult::Open;

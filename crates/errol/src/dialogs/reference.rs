@@ -1,8 +1,8 @@
 //! Reference (foreign key) property sheet.
 
 use egui::{ComboBox, Grid, TextEdit, Ui};
-use pdd_core::dialect::{Dialect, SqlOptions};
-use pdd_core::{ops, Diagram, Id, Join, RefAction};
+use errol_core::dialect::{Dialect, SqlOptions};
+use errol_core::{ops, Diagram, Id, Join, RefAction};
 
 use super::{sql_preview, tabs, RefTab};
 

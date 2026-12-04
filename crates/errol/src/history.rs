@@ -3,7 +3,7 @@
 //! The app compares the live diagram with the last committed snapshot when no
 //! gesture or text edit is in progress; any difference becomes one undo step.
 
-use pdd_core::Diagram;
+use errol_core::Diagram;
 
 const MAX_STEPS: usize = 200;
 

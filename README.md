@@ -1,15 +1,16 @@
-# Physical Data Diagrams
+# Errol
 
 A desktop editor for **physical data model diagrams**, in the style of PowerDesigner's
-PDM diagrams. Written in Rust with `egui`.
+PDM diagrams. Written in Rust with `egui`. Named after Errol, the keeper of records at the
+historical society in *Fields of Mistria*.
 
 ![Example](examples/ecommerce.png)
 
 ## Run
 
 ```sh
-cargo run --release -p pdd-app                                # empty diagram
-cargo run --release -p pdd-app -- examples/ecommerce.pdd.json   # open a file
+cargo run --release -p errol                                      # empty diagram
+cargo run --release -p errol -- examples/ecommerce.errol.json     # open a file
 cargo test --workspace
 ```
 
@@ -54,14 +55,15 @@ cargo test --workspace
 
 ## File format
 
-Diagrams are pretty-printed JSON (`*.pdd.json`) with a `format_version` field. Objects are
+Diagrams are pretty-printed JSON (`*.errol.json`; files from before the rename, `*.pdd.json`,
+open as well) with a `format_version` field. Objects are
 referenced by UUID, so renames never break links, and lists keep their order, so diffs
-stay readable in git. Older format versions are upgraded in `pdd-core/src/io.rs`.
+stay readable in git. Older format versions are upgraded in `errol-core/src/io.rs`.
 
 ## Architecture
 
 ```
-crates/pdd-core   no GUI dependency; fully unit tested
+crates/errol-core   no GUI dependency; fully unit tested
   model.rs        diagram model (serde)
   ops.rs          editing operations (FK column migration, delete cascade, paste…)
   dialect/        Dialect trait + registry; postgres.rs (PostgreSQL 18+)
@@ -70,7 +72,7 @@ crates/pdd-core   no GUI dependency; fully unit tested
   export/         svg.rs (from the display list), png.rs (resvg)
   check.rs        Check Model
   io.rs           JSON load/save + format migration
-crates/pdd-app    eframe/egui desktop application (canvas, dialogs, undo, files)
+crates/errol    eframe/egui desktop application (canvas, dialogs, undo, files)
 ```
 
 The canvas and the SVG/PNG exporters draw the **same display list** (`scene::build`), so
@@ -78,7 +80,7 @@ exports match the screen.
 
 ### Adding a database engine
 
-1. Implement `pdd_core::dialect::Dialect` in `crates/pdd-core/src/dialect/<engine>.rs`. It
+1. Implement `errol_core::dialect::Dialect` in `crates/errol-core/src/dialect/<engine>.rs`. It
    covers the type catalogue, identifier quoting and limits, index methods, FK type
    compatibility, DDL generation and engine-specific checks.
 2. Add it to `dialect::registry()`.

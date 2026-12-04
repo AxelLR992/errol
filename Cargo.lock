@@ -1017,6 +1017,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "errol"
+version = "0.1.0"
+dependencies = [
+ "eframe",
+ "egui",
+ "errol-core",
+ "rfd",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
+name = "errol-core"
+version = "0.1.0"
+dependencies = [
+ "epaint_default_fonts",
+ "resvg",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
 name = "error-code"
 version = "3.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2437,30 +2461,6 @@ name = "parlance"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d4dcf6494b3c3efb17296ea83ed6b0040d857785b2806e66d61ef3f73f5e03ef"
-
-[[package]]
-name = "pdd-app"
-version = "0.1.0"
-dependencies = [
- "eframe",
- "egui",
- "pdd-core",
- "rfd",
- "serde",
- "serde_json",
- "uuid",
-]
-
-[[package]]
-name = "pdd-core"
-version = "0.1.0"
-dependencies = [
- "epaint_default_fonts",
- "resvg",
- "serde",
- "serde_json",
- "uuid",
-]
 
 [[package]]
 name = "peniko"

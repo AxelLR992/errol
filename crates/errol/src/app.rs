@@ -5,10 +5,10 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use egui::{Key, KeyboardShortcut, Modifiers, RichText, Ui};
-use pdd_core::check::{check_model, Issue, Severity};
-use pdd_core::geom::{Point, Rect as DRect};
-use pdd_core::scene::{self, Layout};
-use pdd_core::{io, ops, Diagram, Id};
+use errol_core::check::{check_model, Issue, Severity};
+use errol_core::geom::{Point, Rect as DRect};
+use errol_core::scene::{self, Layout};
+use errol_core::{io, ops, Diagram, Id};
 
 use crate::canvas::{self, CanvasAction, CanvasCtx, CanvasState};
 use crate::dialogs::sql::{SqlDialog, SqlDialogResult};
@@ -16,7 +16,7 @@ use crate::dialogs::{self, Sheet};
 use crate::history::History;
 use crate::icons::{tool_button, Tool};
 
-const APP_NAME: &str = "Physical Data Diagrams";
+const APP_NAME: &str = "Errol";
 
 /// Something that would discard unsaved changes.
 #[derive(Debug, Clone)]
@@ -36,7 +36,7 @@ enum Align {
     Bottom,
 }
 
-pub struct PddApp {
+pub struct ErrolApp {
     diagram: Diagram,
     path: Option<PathBuf>,
     saved: Diagram,
@@ -64,11 +64,11 @@ pub struct PddApp {
     route_cache: scene::RouteCache,
 }
 
-impl PddApp {
+impl ErrolApp {
     pub fn new(cc: &eframe::CreationContext<'_>, path: Option<PathBuf>) -> Self {
         cc.egui_ctx.set_theme(egui::Theme::Light);
         let diagram = Diagram::default();
-        let mut app = PddApp {
+        let mut app = ErrolApp {
             saved: diagram.clone(),
             history: History::new(&diagram),
             diagram,
@@ -113,8 +113,8 @@ impl PddApp {
         self.diagram != self.saved
     }
 
-    fn dialect(&self) -> &'static dyn pdd_core::Dialect {
-        pdd_core::dialect::get(&self.diagram.dbms)
+    fn dialect(&self) -> &'static dyn errol_core::Dialect {
+        errol_core::dialect::get(&self.diagram.dbms)
     }
 
     fn file_name(&self) -> String {
@@ -128,7 +128,9 @@ impl PddApp {
     /// Base name for exported files.
     fn export_stem(&self) -> String {
         let n = self.file_name();
-        let n = n.strip_suffix(".pdd.json").or_else(|| n.strip_suffix(".json")).unwrap_or(&n).to_string();
+        let n = n.strip_suffix(".errol.json")
+            .or_else(|| n.strip_suffix(".pdd.json"))
+            .or_else(|| n.strip_suffix(".json")).unwrap_or(&n).to_string();
         if self.path.is_none() {
             self.diagram.name.replace(|c: char| !c.is_alphanumeric() && c != '-' && c != '_', "_")
         } else {
@@ -171,7 +173,7 @@ impl PddApp {
             Pending::Open(path) => {
                 let path = path.or_else(|| {
                     rfd::FileDialog::new()
-                        .add_filter("Physical data diagram", &["json"])
+                        .add_filter("Errol diagram", &["json"])
                         .add_filter("All files", &["*"])
                         .pick_file()
                 });
@@ -200,7 +202,7 @@ impl PddApp {
         let path = match (&self.path, save_as) {
             (Some(p), false) => Some(p.clone()),
             _ => rfd::FileDialog::new()
-                .add_filter("Physical data diagram", &["json"])
+                .add_filter("Errol diagram", &["json"])
                 .set_file_name(format!("{}.{}", self.export_stem(), io::FILE_EXTENSION))
                 .save_file(),
         };
@@ -234,18 +236,18 @@ impl PddApp {
     }
 
     fn export_svg(&mut self) {
-        let svg = pdd_core::export::svg::to_svg(&self.diagram);
+        let svg = errol_core::export::svg::to_svg(&self.diagram);
         self.save_bytes("SVG image", "svg", || Ok(svg.into_bytes()));
     }
 
     fn export_png(&mut self, scale: f32) {
         let d = self.diagram.clone();
-        self.save_bytes("PNG image", "png", || pdd_core::export::png::to_png(&d, scale));
+        self.save_bytes("PNG image", "png", || errol_core::export::png::to_png(&d, scale));
     }
 
     fn export_sql(&mut self, script: Option<String>) {
         let script = script.unwrap_or_else(|| {
-            self.dialect().generate_script(&self.diagram, &pdd_core::dialect::SqlOptions::default())
+            self.dialect().generate_script(&self.diagram, &errol_core::dialect::SqlOptions::default())
         });
         self.save_bytes("SQL script", "sql", || Ok(script.into_bytes()));
     }
@@ -335,7 +337,7 @@ impl PddApp {
         self.status = format!("{n} reference route(s) reset to automatic.");
     }
 
-    fn set_table_color(&mut self, c: pdd_core::Color) {
+    fn set_table_color(&mut self, c: errol_core::Color) {
         for t in self.diagram.tables.iter_mut().filter(|t| self.selection.contains(&t.id)) {
             t.color = c;
         }
@@ -864,7 +866,7 @@ impl PddApp {
             }
         }
         if self.show_about {
-            egui::Window::new("About Physical Data Diagrams")
+            egui::Window::new("About Errol")
                 .open(&mut self.show_about)
                 .collapsible(false)
                 .resizable(false)
@@ -913,7 +915,7 @@ impl PddApp {
     }
 }
 
-impl eframe::App for PddApp {
+impl eframe::App for ErrolApp {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
 

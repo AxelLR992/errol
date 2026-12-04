@@ -1,4 +1,4 @@
-//! The diagram model. Everything here is serialised to the `*.pdd.json` file format.
+//! The diagram model. Everything here is serialised to the `*.errol.json` file format.
 //!
 //! The model is *physical*: a [`Reference`] is exactly one FOREIGN KEY constraint,
 //! a [`Key`] is exactly one PRIMARY KEY / UNIQUE constraint, and so on.
